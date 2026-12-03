@@ -154,7 +154,7 @@ Hot spots are where roofs cover a larger share of the land and large roofs give 
 | 73 matched random buildings | Correlation r | Median error | Bias |
 | --- | --- | --- | --- |
 | Footprint | 0.83 | 36% | −5% |
-| Usable area | 0.82 | 48% | +14% |
+| Usable area | 0.81 | 48% | +14% |
 
 The bias in usable area depends on size: −42% for S, −45% for M, −6% for L and +38% for XL. Within each of S, M and L the correlation is close to zero (r 0.05–0.11), so most of the overall agreement comes from separating small roofs from large ones. Building by building, small houses agree poorly. The main reasons:
 - Open Buildings often splits a row of attached houses, while Google joins them into one building.

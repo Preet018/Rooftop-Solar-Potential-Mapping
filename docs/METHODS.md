@@ -96,7 +96,7 @@ Losses are removed in a fixed order, and each is recorded separately to answer r
 1. **Edge strip:** a 0.5 m strip inside the roof edge, for access and wind loads. It is removed by shrinking the outline.
 2. **Shade:** cells that lose more than 10% of their yearly sunlight are removed. This is measured on a 0.5 m grid.
 3. **Too narrow:** pieces where a 2 m × 1 m panel does not fit, either lying or standing, are removed. This is a binary opening of the remaining cells with both panel shapes.
-4. **Rooftop objects** (water tanks, stair rooms, solar water heaters): **not removed in the headline results.** The planned manual marking of 90 sample roofs was not done in the time available. The headline is therefore the technical potential before rooftop objects.
+4. **Rooftop objects** (water tanks, stair rooms, solar water heaters): **not removed in the headline results.** Manual marking of the 90 sample roofs was tried, but the free imagery available in QGIS was too blurry to outline tanks and stair rooms reliably, so it was dropped. The headline is therefore the technical potential before rooftop objects.
 5. **Shade from objects:** not removed, for the same reason.
 
 To show how much objects could matter, a what-if places typical objects on the sample roofs with a fixed random seed:
@@ -180,7 +180,7 @@ Map: `outputs/maps/M4_hotspots.png`.
 | 73 matched random buildings | Correlation r | Median error | Bias |
 | --- | --- | --- | --- |
 | Footprint | 0.83 | 36% | −5% |
-| Usable area | 0.82 | 48% | +14% |
+| Usable area | 0.81 | 48% | +14% |
 
 - **Bias by size:** the bias in usable area is −42% for S, −45% for M, −6% for L and +38% for XL. Within each of S, M and L the correlation is near zero (r 0.05–0.11), so building-by-building agreement on small houses is weak.
 - **Yield per kWp:** Google's median is 1,664 kWh (DC) against our 1,602 (AC), a ratio of 0.96. Google's figure is before inverter losses, so the two are close.
@@ -241,6 +241,7 @@ The saving assumes every unit replaces one bought at the domestic rate. Surplus 
 ## 14. Limitations
 
 - **Rooftop objects are not removed.** The headline is a technical potential. If objects are like the assumed ones, real usable area is 16–42% lower. This is the largest open uncertainty.
+- **Two ways to map rooftop objects were tried and dropped.** Hand-marking on the 90 sample roofs failed because the free imagery was too blurry. The Google Solar API data layers (surface model and imagery) were tested on one building near IIIT-B: Bengaluru is only covered at the API's lowest, satellite-based quality, and the surface model was too smooth to show water tanks.
 - **Small houses agree poorly with Google.** Open Buildings often splits rows of attached houses that Google joins, and the satellite images behind the two datasets are not aligned.
 - **No trees and flat ground.** Shade from trees is missed, so shade loss is a lower bound. The study area is fairly flat, so the flat-ground assumption matters less.
 - **Heights:** 21% of buildings rely on a weak detection or an assumed single storey. The sensitivity test shows this changes the total by less than 1.5%.
