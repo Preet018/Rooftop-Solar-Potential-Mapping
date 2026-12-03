@@ -14,6 +14,8 @@ python -m src.s00_check_sources            # tests every data source
 python run_pipeline.py --list              # shows the steps and which are written
 python run_pipeline.py --tier tierA --steps s01   # run one step on the 3 km x 3 km test area
 python run_pipeline.py --tier full --steps s01 s02   # buildings and heights for the whole area
+python run_pipeline.py --tier full --steps s03 s04 s05 s07 s08   # sunlight, shadows, usable area, energy
+python -m pytest -q tests                  # geometry and rule checks
 ```
 
 `--tier tierA` is the 3 km × 3 km test area around IIIT-B; `--tier full` is the whole 6 km × 6 km study area.
@@ -44,6 +46,7 @@ Downloads go to `data/`, which is not tracked by git.
 | 0 Setup | `s00` source check | done, all 8 sources reachable |
 | 1 Buildings and heights | `s01` outlines, `s02` heights, `s06` sample roofs | done |
 | 2 Sun and shadows | `s03` sunlight, `s04` height model, `s05` shadows | done |
+| 3 Usable area and energy | `s07` usable area, `s08` kWp, panels, kWh | done; rooftop objects added when the marked roofs are in |
 
 **Buildings (`s01`).** 69,327 outlines lie in the study area plus the 300 m buffer. Keeping confidence of at least 0.762 leaves 41,682, and dropping footprints under 20 m² leaves 40,247. Of these, 33,927 are inside the study area and get results; 6,320 sit in the buffer and only cast shadows. The count after every filter is in `outputs/tables/T3_cleaning_counts.csv`.
 
@@ -74,6 +77,36 @@ Heights of buildings flagged `raster_low_conf` or `single_storey` are less certa
 
 `outputs/figures/F5_shadow_check.png` shows the shadows on three known blocks. Full table: `outputs/tables/T5_shade_summary.csv`.
 
+**Usable area (`s07`).** Losses are taken off in a fixed order, so no area is counted twice, and each is recorded on its own (`outputs/tables/T7_area_losses.csv`):
+
+1. a 0.5 m edge strip along the outline;
+2. cells losing more than 10% of their yearly sunlight to shade;
+3. pieces too narrow for a 2 m × 1 m panel in either direction;
+4. rooftop objects (water tanks, stair rooms, solar water heaters, existing panels, other structures);
+5. cells that the objects' own shadows push over the 10% limit.
+
+Losses 1–3 are measured on every roof on a 0.5 m grid. Losses 4–5 are measured on the 90 marked sample roofs and applied to every other roof as the average share for its size class, with a 95% bootstrap interval. The 10 roofs marked by two people give the agreement between markers. Marked GeoPackages go in `qgis/returned/`; re-running `s07` and `s08` picks them up.
+
+| Share of roof area | S | M | L | XL | All |
+| --- | --- | --- | --- | --- | --- |
+| Edge strip | 29.4% | 19.9% | 13.5% | 6.6% | 14.0% |
+| Shade | 3.4% | 3.2% | 2.5% | 1.1% | 2.3% |
+| Too narrow for a panel | 0.5% | 0.2% | 0.1% | 0.0% | 0.1% |
+| Objects and their shade | pending | pending | pending | pending | pending |
+| Usable before objects | 66.7% | 76.7% | 83.9% | 92.3% | 83.6% |
+
+**Energy (`s08`).** kWp = usable m² / 10 (MNRE rule); roofs with less than 10 m² usable are not viable. Panels = floor(kWp × 1000 / 540). kWh per year = kWp × 1,602. No extra shading factor is applied, because shaded area is already removed. Before rooftop objects, the study area could hold:
+
+| | Value |
+| --- | --- |
+| Viable buildings | 33,602 of 33,927 |
+| Capacity | 480 MWp |
+| Panels | 871,369 |
+| Electricity | 768 GWh per year |
+| Median system on a viable roof | 7.8 kWp |
+
+These are upper bounds until the object losses are in. Per-building results: `outputs/tables/buildings_results.csv`; totals by size class: `outputs/tables/T8_energy_summary.csv`. The CO₂ column uses 0.716 t/MWh from the CEA baseline database; check the latest version before quoting it.
+
 ## Settings
 
 Every assumption (confidence limit, edge strip, shade cut-off, area per kW, panel size and so on) is in `config.yaml`. Change values there, not in the code.
@@ -89,7 +122,7 @@ config.yaml        all settings and assumptions
 run_pipeline.py    runs the steps in order
 src/               one file per step (s00 ... s12) and shared helpers
 docs/              guides for the team (QGIS setup, marking rooftop objects)
-qgis/              files for marking rooftop objects in QGIS
+qgis/              files for marking rooftop objects in QGIS; marked copies go in qgis/returned/
 data/              downloaded and intermediate data (not tracked)
 outputs/           tables, figures, maps and the web map
 ```
