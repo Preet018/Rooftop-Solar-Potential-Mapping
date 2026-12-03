@@ -1,7 +1,7 @@
-# QGIS setup (do this before 20:15)
+# QGIS setup
 
-You will mark rooftop objects on about 90 sample roofs and measure campus roofs in QGIS.
-Setup takes about 10 minutes. The sample file arrives from the pipeline later tonight.
+You will mark rooftop objects on 12 sample roofs in QGIS.
+Setup takes about 10 minutes (plus the download if QGIS is not installed).
 
 ## 1. Install
 
