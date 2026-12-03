@@ -1,0 +1,9 @@
+step,buildings,note
+1 outlines in study area + 300 m buffer,69327,"Google Open Buildings v3, all confidence levels"
+2 after dropping missing or empty shapes,69327,0 dropped
+3 after repairing shapes,69327,"0 invalid shapes repaired, 0 multi-part shapes reduced to their largest part, 0 dropped"
+4 after removing exact duplicates,69327,0 dropped
+5 confidence >= 0.762,41682,27645 dropped (Google's 80% precision limit for this region)
+6 area >= 20 m2,40247,1435 dropped (too small for a 1 kW system)
+7 final: inside the study area (analysed),33927,these get results
+7 final: in the buffer ring (shade casters only),6320,"used for shadows, no results"

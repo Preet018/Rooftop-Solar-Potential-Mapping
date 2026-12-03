@@ -1,0 +1,5 @@
+size_class,raster,raster_low_conf,single_storey,knn_fill,median_height_m,p90_height_m
+S,1002,463,374,0,3.6,10.0
+M,3674,454,220,0,5.9,13.2
+L,2360,101,48,0,7.0,15.8
+XL,691,20,7,0,11.5,26.8

@@ -9,7 +9,7 @@ project:
 
 aoi:
   full:  [77.635, 12.835, 77.690, 12.890]   # W, S, E, N
-  tierA: [77.648, 12.830, 77.678, 12.860]   # 3 x 3 km around IIIT-B
+  tierA: [77.648, 12.835, 77.678, 12.865]   # about 3 x 3 km, inside the full area, contains IIIT-B
   shadow_buffer_m: 300                      # casters outside AOI
   iiitb_point: [77.6631, 12.8447]           # lon, lat
 
@@ -38,7 +38,9 @@ heights:
   inner_buffer_m: -1.0
   min_valid_m: 2.5
   max_valid_m: 100.0
-  knn_fill_k: 10
+  low_conf_presence_min: 0.2   # fallback for weakly detected buildings (small ones the 10 m satellite data resolves poorly)
+  single_storey_m: 3.0         # floor for fallback heights, and the assumed height when the raster shows nothing
+  knn_fill_k: 10               # only used for implausibly tall values
   storey_height_m: 3.2
 
 sun:
@@ -76,7 +78,9 @@ energy:
 
 sampling:
   roofs_per_class: {S: 20, M: 25, L: 25, XL: 20}
-  overlap_roofs: 10
+  overlap_per_class: {S: 2, M: 3, L: 3, XL: 2}   # roofs marked by both people, 10 in total
+  max_sample_area_m2: 5000     # keeps marking time reasonable; the few larger roofs are left out of the sample
+  campus_radius_m: 250         # buildings within this distance of the IIIT-B point are campus candidates
   google_per_class: 30
 
 spatial:
