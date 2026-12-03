@@ -11,6 +11,7 @@ Saves:  outputs/maps/M1_study_area.png        where the study area is, buildings
         outputs/figures/F7_area_losses.png
         outputs/figures/F8_energy_by_size.png
         outputs/web/index.html                one self-contained file: opens offline; the basemap loads when online
+        outputs/rooftop_solar_buildings.gpkg  final GeoPackage for QGIS: layers 'buildings' (all fields) and 'hexagons'
 
 Colours: categories use three hues that pass a colour-blind check in every pair (blue, orange, aqua) plus grey;
 magnitudes use one light-to-dark yellow-orange-red ramp with fixed, rounded class breaks; hot and cold spots use
@@ -543,6 +544,11 @@ def main() -> int:
     chart_monthly_sunlight(pf["figures"] / "F3_monthly_sunlight.png")
     chart_area_losses(pf["figures"] / "F7_area_losses.png")
     chart_energy_by_size(pf["figures"] / "F8_energy_by_size.png")
+    gpkg = pf["out"] / "rooftop_solar_buildings.gpkg"
+    gpkg.unlink(missing_ok=True)
+    b.to_file(gpkg, layer="buildings", driver="GPKG")
+    gpd.read_file(pf["interim"] / "hex_res9.gpkg").to_file(gpkg, layer="hexagons", driver="GPKG")
+    log.info("GeoPackage: %s (%d buildings, %.1f MB)", gpkg.relative_to(ROOT), len(b), gpkg.stat().st_size / 1e6)
     size = web_map(b, pf["web"] / "index.html")
     log.info("web map: %s (%.1f MB)", (pf["web"] / "index.html").relative_to(ROOT), size / 1e6)
     log.info("saved 4 maps in %s and 4 charts in %s", pf["maps"].relative_to(ROOT), pf["figures"].relative_to(ROOT))

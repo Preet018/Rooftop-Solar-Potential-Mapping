@@ -190,6 +190,7 @@ The panel-spacing rule and the building confidence limit matter most, then the e
 | `outputs/figures/F7_area_losses.png` | Where roof area is lost, by size class |
 | `outputs/figures/F8_energy_by_size.png` | Share of buildings and of electricity by size class |
 | `outputs/web/index.html` | Interactive web map |
+| `outputs/rooftop_solar_buildings.gpkg` | Final GeoPackage for QGIS (UTM 43N): layer `buildings` with every field, layer `hexagons` with the hotspot results |
 
 The other figures come from earlier steps:
 - `F5_shadow_check.png` (shadows on known blocks);
