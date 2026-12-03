@@ -16,6 +16,7 @@ python run_pipeline.py --tier tierA --steps s01   # run one step on the 3 km x 3
 python run_pipeline.py --tier full --steps s01 s02   # buildings and heights for the whole area
 python run_pipeline.py --tier full --steps s03 s04 s05 s07 s08   # sunlight, shadows, usable area, energy
 python run_pipeline.py --tier full --steps s09 s10 s11   # hotspots, Google comparison (cached), sensitivity
+python run_pipeline.py --tier full --steps s12           # maps, charts and the web map
 python -m pytest -q tests                  # geometry and rule checks
 ```
 
@@ -49,6 +50,7 @@ Downloads go to `data/`, which is not tracked by git.
 | 2 Sun and shadows | `s03` sunlight, `s04` height model, `s05` shadows | done |
 | 3 Usable area and energy | `s07` usable area, `s08` kWp, panels, kWh | done; rooftop objects not removed (technical potential), with a what-if |
 | 4 Hotspots and validation | `s09` hotspots, `s10` Google Solar API, `s11` sensitivity | done |
+| 5 Maps and web map | `s12` maps, charts, web map; `docs/METHODS.md`, `docs/SLIDE_GUIDE.md` | done |
 
 **Buildings (`s01`).** 69,327 outlines lie in the study area plus the 300 m buffer. Keeping confidence of at least 0.762 leaves 41,682, and dropping footprints under 20 m² leaves 40,247. Of these, 33,927 are inside the study area and get results; 6,320 sit in the buffer and only cast shadows. The count after every filter is in `outputs/tables/T3_cleaning_counts.csv`.
 
@@ -173,6 +175,45 @@ Yield per kWp: Google's median is 1,664 kWh per kWp (DC, panels following the ro
 
 The panel-spacing rule and the building confidence limit matter most, then the edge strip. Shade settings and building heights change the total by 2% or less, because only 3.2% of roof area is shaded beyond the limit in the first place. Shifting every height by the same amount would change nothing, since shadows depend only on height differences. The confidence test is approximate: the 11,751 extra buildings between 0.70 and 0.762 get the usable share of their size class, without new shadow runs, and many of them may be false detections (0.762 is Google's limit for 80% precision). If rooftop objects are like the assumed ones, they would matter more than any tested setting. This is the main limitation of the headline numbers. Table: `outputs/tables/T11_sensitivity.csv`; chart: `outputs/figures/F11_sensitivity.png`.
 
+## Phase 5: maps, charts and web map
+
+`s12` draws everything for the report and the slides from the saved results (about 15 seconds).
+
+| File | Shows |
+| --- | --- |
+| `outputs/maps/M1_study_area.png` | Study area, buildings, wards, test area, location in Bengaluru |
+| `outputs/maps/M2_building_energy.png` | Yearly electricity of every building, with a close-up around IIIT-B |
+| `outputs/maps/M3_campus_roofs.png` | Shade loss and usable cells on the IIIT-B roofs |
+| `outputs/maps/M4_hotspots.png` | Potential per hexagon and Gi* hot and cold spots |
+| `outputs/figures/F0_workflow.png` | The method as a diagram |
+| `outputs/figures/F3_monthly_sunlight.png` | Monthly direct and diffuse sunlight |
+| `outputs/figures/F7_area_losses.png` | Where roof area is lost, by size class |
+| `outputs/figures/F8_energy_by_size.png` | Share of buildings and of electricity by size class |
+| `outputs/web/index.html` | Interactive web map |
+
+The other figures come from earlier steps:
+- `F5_shadow_check.png` (shadows on known blocks);
+- `F9_hotspots.png` (all three hotspot panels);
+- `F10_google_comparison.png`;
+- `F11_sensitivity.png`.
+
+**Map choices:**
+- Magnitudes use one light-to-dark ramp (ColorBrewer YlOrRd) with fixed, rounded class breaks. The breaks are 10, 20, 50 and 200 MWh per building, and 10, 20, 30 and 45 GWh per km².
+- Categories use blue, orange and aqua, which a colour-blind check separates in every pair, plus grey.
+- Hot and cold spots use red and blue around a neutral grey.
+- Every map has a scale bar, north arrow, legend with units, data sources and projection.
+
+**Web map.** `outputs/web/index.html` is a single 3.4 MB file. Double-click it to open it in a browser; no server or internet connection is needed for the data. The basemap (light map or satellite) loads only when the computer is online.
+- It shows all 33,927 buildings coloured by yearly electricity.
+- Clicking a building shows its roof area, losses, usable area, kWp, panels, MWh per year and height.
+- The search box finds a building by its number.
+- Layers add the hexagon potential and the hot and cold spots.
+- Leaflet 1.9.4 (BSD-2 licence) is included in `src/web/vendor/`.
+
+**Methods and slides:**
+- `docs/METHODS.md` describes every step, the checks, the limitations and the references.
+- `docs/SLIDE_GUIDE.md` maps the 14 slides to their figures, with the points to say and answers to likely questions.
+
 ## Settings
 
 Every assumption (confidence limit, edge strip, shade cut-off, area per kW, panel size and so on) is in `config.yaml`. Change values there, not in the code.
@@ -186,8 +227,8 @@ The comparison with the Google Solar API needs a key. Set it as the `SOLAR_API_K
 ```
 config.yaml        all settings and assumptions
 run_pipeline.py    runs the steps in order
-src/               one file per step (s00 ... s12) and shared helpers
-docs/              guides for the team (QGIS setup, marking rooftop objects)
+src/               one file per step (s00 ... s12), shared helpers, web map template (src/web/)
+docs/              METHODS.md, SLIDE_GUIDE.md and guides for the team (QGIS setup, marking rooftop objects)
 qgis/              files for marking rooftop objects in QGIS; marked copies go in qgis/returned/
 data/              downloaded and intermediate data (not tracked)
 outputs/           tables, figures, maps and the web map

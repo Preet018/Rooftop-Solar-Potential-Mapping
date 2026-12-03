@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rooftop solar potential around IIIT Bangalore</title>
+<style>/*LEAFLET_CSS*/</style>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #191919; }
+  #map { position: absolute; inset: 0; background: #f2f2f0; }
+  .panel { background: rgba(255, 255, 255, 0.95); border-radius: 6px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+           padding: 10px 12px; max-width: 300px; }
+  .panel h1 { font-size: 16px; margin: 0 0 4px; }
+  .panel p { margin: 4px 0; color: #444; }
+  .panel .big { font-size: 15px; color: #191919; }
+  .legend h2 { font-size: 13px; margin: 0 0 6px; }
+  .legend .row { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 12px; }
+  .legend .sw { width: 16px; height: 12px; border-radius: 2px; flex: none; border: 1px solid rgba(0, 0, 0, 0.15); }
+  .legend .part + .part { margin-top: 10px; }
+  .leaflet-popup-content { margin: 10px 12px; font-size: 13px; }
+  .leaflet-popup-content table { border-collapse: collapse; }
+  .leaflet-popup-content td { padding: 1px 6px 1px 0; }
+  .leaflet-popup-content td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .leaflet-popup-content .t { font-weight: 600; margin-bottom: 4px; }
+  .note { font-size: 11px; color: #666; }
+  #find { display: flex; gap: 6px; margin-top: 6px; }
+  #find input { width: 120px; padding: 3px 6px; font: inherit; }
+  #find button { font: inherit; padding: 3px 8px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*LEAFLET_JS*/</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const fmt = (v, d = 0) => Number(v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+const map = L.map("map", { preferCanvas: true, minZoom: 12, maxZoom: 20 });
+map.fitBounds(D.bounds);
+const renderer = L.canvas({ padding: 0.5 });
+
+// basemaps: only load when the viewer is online; the data layers work offline
+const bases = {
+  "Light map": L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    { subdomains: "abcd", maxZoom: 20, attribution: "&copy; OpenStreetMap contributors &copy; CARTO" }),
+  "Satellite": L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics" }),
+  "No basemap": L.layerGroup(),
+};
+bases["Light map"].addTo(map);
+
+// ---- buildings: coordinates are delta-encoded integers of micro-degrees (lon, lat, lon, lat, ...)
+const E = D.energy;
+const energyColour = (mwh, viable) => {
+  if (!viable) return E.none;
+  let i = 0;
+  while (i < E.breaks.length && mwh >= E.breaks[i]) i++;
+  return E.colours[i];
+};
+const polys = D.b.map((r, idx) => {
+  const d = r[r.length - 1];
+  let x = 0, y = 0;
+  const ll = [];
+  for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; ll.push([y / 1e6, x / 1e6]); }
+  const c = energyColour(r[8], r[6] > 0);   // r[8] MWh per year, r[6] kWp
+  return L.polygon(ll, { renderer, idx, color: "#555", weight: 0.5, stroke: false, fillColor: c, fillOpacity: 0.9 });
+});
+const buildings = L.featureGroup(polys).addTo(map);
+// outlines only when zoomed in: zoomed out they would hide the colours of small houses
+let outlined = false;
+const outlines = () => {
+  const want = map.getZoom() >= 16;
+  if (want !== outlined) { buildings.setStyle({ stroke: want }); outlined = want; }
+};
+map.on("zoomend", outlines);
+const SRC = D.height_src;
+buildings.on("click", (e) => {
+  const r = D.b[e.layer.options.idx];
+  const [id, cls, foot, edge, shade, usable, kwp, panels, mwh, co2, h, hs] = r;
+  const viable = kwp > 0;
+  const rows = [
+    ["Roof (footprint)", `${fmt(foot)} m²`],
+    ["Lost: edge strip", `${fmt(edge)} m²`],
+    ["Lost: shade", `${fmt(shade)} m²`],
+    ["Usable roof", `${fmt(usable)} m²`],
+    ["Solar capacity", viable ? `${fmt(kwp, 1)} kWp` : "not viable"],
+    ["540 W panels", viable ? fmt(panels) : "–"],
+    ["Electricity", viable ? `${fmt(mwh, 1)} MWh per year` : "–"],
+    ["CO₂ avoided", viable ? `${fmt(co2, 1)} t per year` : "–"],
+    ["Height", `${fmt(h, 1)} m (${SRC[hs]})`],
+  ];
+  L.popup().setLatLng(e.latlng).setContent(
+    `<div class="t">Building ${id} · size class ${cls}</div><table>` +
+    rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("") +
+    `</table><div class="note">Technical potential: water tanks and other rooftop objects are not removed.</div>`
+  ).openOn(map);
+});
+
+// ---- hexagons: density and Gi* hot spots
+const H = D.density;
+const densColour = (v) => { let i = 0; while (i < H.breaks.length && v >= H.breaks[i]) i++; return H.colours[i]; };
+const hexPopup = (p) => `<div class="t">Hexagon (about 0.1 km²)</div><table>` +
+  `<tr><td>Buildings</td><td>${fmt(p.buildings)}</td></tr>` +
+  `<tr><td>Roof cover</td><td>${fmt(p.roof_cover_pct, 1)}%</td></tr>` +
+  `<tr><td>Potential</td><td>${fmt(p.gwh_per_km2, 1)} GWh per km² per year</td></tr>` +
+  `<tr><td>Gi* class</td><td>${p.gi}</td></tr></table>`;
+const density = L.geoJSON(D.hex, {
+  renderer,
+  style: (f) => ({ color: "#fff", weight: 1, fillColor: densColour(f.properties.gwh_per_km2), fillOpacity: 0.8 }),
+  onEachFeature: (f, l) => l.bindPopup(hexPopup(f.properties)),
+});
+const GI = D.gi;
+const hotspots = L.geoJSON({ type: "FeatureCollection", features: D.hex.features.filter((f) => f.properties.gi !== "not significant") }, {
+  renderer,
+  style: (f) => ({ color: GI[f.properties.gi], weight: 3.5, fillColor: GI[f.properties.gi], fillOpacity: 0.12 }),
+  onEachFeature: (f, l) => l.bindPopup(hexPopup(f.properties)),
+});
+
+const outline = L.geoJSON(D.aoi, { style: { color: "#111", weight: 2, fill: false, dashArray: "6 4" }, interactive: false }).addTo(map);
+const campus = L.circleMarker(D.iiitb, { radius: 7, color: "#111", weight: 2, fillColor: "#fff", fillOpacity: 1 })
+  .bindTooltip("IIIT Bangalore", { permanent: true, direction: "right", offset: [8, 0] }).addTo(map);
+
+const overlays = {
+  "Buildings: yearly electricity": buildings,
+  "Hexagons: potential per km²": density,
+  "Hot and cold spots (Gi*)": hotspots,
+  "Study area outline": outline,
+  "IIIT-B label": campus,
+};
+L.control.layers(bases, overlays, { collapsed: false, position: "topright" }).addTo(map);
+L.control.scale({ metric: true, imperial: false, position: "bottomleft" }).addTo(map);
+
+// ---- info panel
+const info = L.control({ position: "topleft" });
+info.onAdd = () => {
+  const div = L.DomUtil.create("div", "panel");
+  div.innerHTML = `<h1>Rooftop solar potential</h1>
+    <p>IIIT Bangalore and Electronic City, 36 km²</p>
+    <p class="big"><b>${fmt(D.totals.buildings)}</b> buildings · <b>${fmt(D.totals.mwp)}</b> MWp ·
+       <b>${fmt(D.totals.gwh)}</b> GWh per year</p>
+    <p class="note">Technical potential before water tanks and other rooftop objects. Click a building or a hexagon for details.</p>
+    <div id="find"><input id="bid" placeholder="Building no." inputmode="numeric"><button id="go">Find</button></div>
+    <p class="note">${D.source}</p>`;
+  L.DomEvent.disableClickPropagation(div);
+  return div;
+};
+info.addTo(map);
+const byId = new Map(D.b.map((r, i) => [r[0], i]));
+const find = () => {
+  const i = byId.get(Number(document.getElementById("bid").value));
+  if (i === undefined) { alert("No analysed building with that number."); return; }
+  const p = polys[i];
+  if (!map.hasLayer(buildings)) buildings.addTo(map);
+  map.fitBounds(p.getBounds(), { maxZoom: 19 });
+  buildings.fire("click", { layer: p, latlng: p.getCenter() });
+};
+document.getElementById("go").addEventListener("click", find);
+document.getElementById("bid").addEventListener("keydown", (e) => { if (e.key === "Enter") find(); });
+
+// ---- legend, one part per visible layer
+const legend = L.control({ position: "bottomright" });
+legend.onAdd = () => L.DomUtil.create("div", "panel legend");
+legend.addTo(map);
+const swatches = (cols, labels) => cols.map((c, i) => `<div class="row"><span class="sw" style="background:${c}"></span>${labels[i]}</div>`).join("");
+const drawLegend = () => {
+  let html = "";
+  if (map.hasLayer(buildings)) html += `<div class="part"><h2>Electricity per building (MWh per year)</h2>${swatches([...E.colours, E.none], [...E.labels, "not viable (under 10 m² usable)"])}</div>`;
+  if (map.hasLayer(density)) html += `<div class="part"><h2>Potential per hexagon (GWh per km² per year)</h2>${swatches(H.colours, H.labels)}</div>`;
+  if (map.hasLayer(hotspots)) html += `<div class="part"><h2>Gi* hot and cold spots (FDR 5%)</h2>${swatches([GI["hot spot"], GI["cold spot"]], ["hot spot", "cold spot"])}</div>`;
+  legend.getContainer().innerHTML = html || `<span class="note">Turn on a layer to see its legend.</span>`;
+};
+map.on("overlayadd overlayremove", drawLegend);
+drawLegend();
+</script>
+</body>
+</html>
