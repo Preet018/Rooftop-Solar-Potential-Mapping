@@ -417,7 +417,7 @@ def chart_workflow(path):
     ax.set_ylim(0, 1)
     ax.axis("off")
     cols = {"data": 0.115, "model": 0.385, "analysis": 0.655, "out": 0.885}
-    widths = {"data": 0.19, "model": 0.24, "analysis": 0.2, "out": 0.17}
+    widths = {"data": 0.2, "model": 0.25, "analysis": 0.2, "out": 0.17}
     heads = {"data": "Open data", "model": "Model (every building)", "analysis": "Analysis", "out": "Outputs"}
     colours = {"data": "#e8f1fc", "model": "#fdeee6", "analysis": "#e3f6f1", "out": "#f2f2f2"}
     edges = {"data": BLUE, "model": ORANGE, "analysis": AQUA, "out": "#9e9e9e"}
@@ -427,7 +427,7 @@ def chart_workflow(path):
         x, w = cols[col], widths[col]
         ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.006,rounding_size=0.012",
                                     facecolor=colours[col], edgecolor=edges[col], lw=1.4))
-        ax.text(x, y, text, ha="center", va="center", fontsize=9.5, color=INK, linespacing=1.3)
+        ax.text(x, y, text, ha="center", va="center", fontsize=11.5, color=INK, linespacing=1.25)
         boxes[key] = (x, y, w, h)
 
     def arrow(a, b, side_a="right", side_b="left"):
@@ -439,7 +439,7 @@ def chart_workflow(path):
                                                       "shrinkA": 0, "shrinkB": 0})
 
     for k, x in cols.items():
-        ax.text(x, 0.955, heads[k], ha="center", va="center", fontsize=12, fontweight="bold", color=INK)
+        ax.text(x, 0.955, heads[k], ha="center", va="center", fontsize=14, fontweight="bold", color=INK)
     ys = [0.85, 0.71, 0.57, 0.43, 0.29, 0.15]
     add("d1", "data", ys[0], "Building outlines\nGoogle Open Buildings v3")
     add("d2", "data", ys[1], "Building heights\nOpen Buildings 2.5D (2023)")
@@ -451,21 +451,24 @@ def chart_workflow(path):
     add("m4", "model", ys[3], "4  1 m height model and\nshadow casting → yearly shade loss")
     add("m5", "model", ys[4], "5  Usable area: edge strip,\nshade, too-narrow strips")
     add("m6", "model", ys[5], "6  kWp (10 m² per kWp), 540 W\npanels, kWh per year")
-    add("a1", "analysis", 0.71, "Hotspots: Moran's I,\nLISA, Gi* on H3 hexagons;\nward summary (BBMP)", h=0.12)
-    add("a2", "analysis", 0.47, "Accuracy: comparison\nwith Google Solar API\n(128 buildings)", h=0.12)
-    add("a3", "analysis", 0.23, "Sensitivity: one\nassumption at a time", h=0.1)
-    add("o1", "out", 0.71, "Building GeoPackage\nand results table", h=0.1)
-    add("o2", "out", 0.47, "Maps and charts", h=0.08)
-    add("o3", "out", 0.23, "Interactive web map", h=0.08)
+    ay = [0.85, 0.675, 0.5, 0.325, 0.15]
+    add("a1", "analysis", ay[0], "Hotspots: Moran's I,\nLISA, Gi* on H3 hexagons", h=0.11)
+    add("a2", "analysis", ay[1], "Accuracy: comparison\nwith Google Solar API", h=0.11)
+    add("a3", "analysis", ay[2], "Sensitivity: one\nassumption at a time", h=0.11)
+    add("a4", "analysis", ay[3], "Whole city: all 243\nBBMP wards", h=0.11)
+    add("a5", "analysis", ay[4], "Cost, subsidy and\npayback per building", h=0.11)
+    add("o1", "out", 0.71, "Building GeoPackage\nand results table", h=0.11)
+    add("o2", "out", 0.5, "Maps and charts", h=0.09)
+    add("o3", "out", 0.29, "Interactive web map", h=0.09)
     for d, m in (("d1", "m1"), ("d2", "m2"), ("d3", "m3"), ("d6", "m6")):
         arrow(d, m)
     for a, b in (("m1", "m2"), ("m2", "m3"), ("m3", "m4"), ("m4", "m5"), ("m5", "m6")):
         arrow(a, b, "bottom", "top")
-    for a in ("a1", "a2", "a3"):
+    for a in ("a1", "a2", "a3", "a4", "a5"):
         arrow("m6", a)
     bus = (cols["analysis"] + widths["analysis"] / 2 + cols["out"] - widths["out"] / 2) / 2
-    ax.plot([bus, bus], [0.23, 0.71], color="#777777", lw=1.2)
-    for a in ("a1", "a2", "a3"):
+    ax.plot([bus, bus], [ay[-1], ay[0]], color="#777777", lw=1.2)
+    for a in ("a1", "a2", "a3", "a4", "a5"):
         xa, ya, wa, _ = boxes[a]
         ax.plot([xa + wa / 2 + 0.006, bus], [ya, ya], color="#777777", lw=1.2)
     for o in ("o1", "o2", "o3"):
@@ -473,7 +476,7 @@ def chart_workflow(path):
         ax.annotate("", xy=(xo - wo / 2 - 0.006, yo), xytext=(bus, yo),
                     arrowprops={"arrowstyle": "-|>", "color": "#777777", "lw": 1.2, "shrinkA": 0, "shrinkB": 0})
     ax.text(0.5, 0.03, "All calculations in metres (UTM 43N). Every setting is in config.yaml; each step is one script "
-            "(src/s01 … s12).", ha="center", fontsize=9, color=INK2)
+            "(src/s01 … s14).", ha="center", fontsize=10.5, color=INK2)
     fig.savefig(path, dpi=DPI)
     plt.close(fig)
 
