@@ -1,0 +1,94 @@
+# All parameters and assumptions for the pipeline. Change values here, not in code.
+
+project:
+  name: Rooftop Solar Potential Mapping of Bengaluru
+  crs_analysis: "EPSG:32643"      # WGS 84 / UTM 43N (metres)
+  crs_geographic: "EPSG:4326"
+  timezone: "Asia/Kolkata"
+  seed: 42
+
+aoi:
+  full:  [77.635, 12.835, 77.690, 12.890]   # W, S, E, N
+  tierA: [77.648, 12.830, 77.678, 12.860]   # 3 x 3 km around IIIT-B
+  shadow_buffer_m: 300                      # casters outside AOI
+  iiitb_point: [77.6631, 12.8447]           # lon, lat
+
+data:
+  open_buildings_url: "https://storage.googleapis.com/open-buildings-data/v3/polygons_s2_level_6_gzip_no_header/3baf_buildings.csv.gz"
+  heights_manifest_url: "https://storage.googleapis.com/open-buildings-temporal-data/v1/manifests/3b_EPSG_32643_2023_06_30.json"
+  heights_base_url: "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/3b"
+  thresholds_url: "https://storage.googleapis.com/open-buildings-data/v3/score_thresholds_s2_level_4.csv"
+  wards_url: "https://raw.githubusercontent.com/datameet/Municipal_Spatial_Data/master/Bangalore/BBMP.geojson"
+  solar_api_url: "https://solar.googleapis.com/v1/buildingInsights:findClosest"
+  gsa_api: "https://api.globalsolaratlas.info/data/lta"
+  nasa_power_hourly: "https://power.larc.nasa.gov/api/temporal/hourly/point"
+  nasa_power_years: [2015, 2024]
+
+buildings:
+  confidence_min: 0.762     # Open Buildings v3 threshold for 80% precision, S2 cell 3bb
+  area_min_m2: 20
+  size_classes:             # footprint m2 -> class
+    S: [20, 60]
+    M: [60, 150]
+    L: [150, 500]
+    XL: [500, 1000000000]
+
+heights:
+  presence_min: 0.5
+  inner_buffer_m: -1.0
+  min_valid_m: 2.5
+  max_valid_m: 100.0
+  knn_fill_k: 10
+  storey_height_m: 3.2
+
+sun:
+  day_of_month: 21
+  step_minutes: 30
+  start_time: "06:30"
+  end_time: "18:00"
+  min_elevation_deg: 10
+
+dsm:
+  resolution_m: 1.0
+  shade_tolerance_m: 0.3
+
+usable:
+  setback_m: 0.5
+  irr_loss_max: 0.10          # pixel usable if annual irradiation lost to shade <= 10%
+  opening_kernel_m: [2, 1]    # remove slivers smaller than a panel
+  object_heights_m:
+    water_tank: 2.0
+    stair_room: 2.7
+    solar_water_heater: 1.5
+    existing_pv: 0.3
+    other_structure: 2.0
+    tree_overhang: 0.0
+
+energy:
+  m2_per_kwp: 10              # MNRE rule
+  panel_w: 540
+  panel_area_m2: 2.58
+  pvout_kwh_per_kwp_yr: null  # filled from Global Solar Atlas at run time (1602 at IIIT-B)
+  min_usable_m2: 10           # >= 1 kWp to be viable
+  performance_ratio_check: 0.78
+  subsidy_inr: {first_2kw_per_kw: 30000, third_kw: 18000, max: 78000}
+  grid_ef_t_per_mwh: 0.716    # CEA CO2 baseline database (verify latest version before quoting)
+
+sampling:
+  roofs_per_class: {S: 20, M: 25, L: 25, XL: 20}
+  overlap_roofs: 10
+  google_per_class: 30
+
+spatial:
+  h3_res: 9
+  h3_res_alt: 8
+  grid_alt_m: 250
+  knn_k: 8
+  permutations: 999
+  alpha: 0.05
+
+sensitivity:
+  setback_m: [0.3, 0.5, 1.0]
+  irr_loss_max: [0.05, 0.10, 0.20]
+  m2_per_kwp: [8, 10, 12]
+  confidence_min: [0.70, 0.762, 0.803]

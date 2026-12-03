@@ -1,0 +1,22 @@
+# data (large, re-downloadable)
+data/
+*.tif
+*.tif.aux.xml
+!outputs/**/*.png
+
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# secrets
+.env
+*.key
+secrets*
+
+# editor / tool folders
+.vscode/
+.idea/
+.DS_Store
