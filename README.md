@@ -46,7 +46,7 @@ Downloads go to `data/`, which is not tracked by git.
 | 0 Setup | `s00` source check | done, all 8 sources reachable |
 | 1 Buildings and heights | `s01` outlines, `s02` heights, `s06` sample roofs | done |
 | 2 Sun and shadows | `s03` sunlight, `s04` height model, `s05` shadows | done |
-| 3 Usable area and energy | `s07` usable area, `s08` kWp, panels, kWh | done; rooftop objects added when the marked roofs are in |
+| 3 Usable area and energy | `s07` usable area, `s08` kWp, panels, kWh | done; rooftop objects are assumed, not measured (see below) |
 
 **Buildings (`s01`).** 69,327 outlines lie in the study area plus the 300 m buffer. Keeping confidence of at least 0.762 leaves 41,682, and dropping footprints under 20 m² leaves 40,247. Of these, 33,927 are inside the study area and get results; 6,320 sit in the buffer and only cast shadows. The count after every filter is in `outputs/tables/T3_cleaning_counts.csv`.
 
@@ -85,27 +85,32 @@ Heights of buildings flagged `raster_low_conf` or `single_storey` are less certa
 4. rooftop objects (water tanks, stair rooms, solar water heaters, existing panels, other structures);
 5. cells that the objects' own shadows push over the 10% limit.
 
-Losses 1–3 are measured on every roof on a 0.5 m grid. Losses 4–5 are measured on the 90 marked sample roofs and applied to every other roof as the average share for its size class, with a 95% bootstrap interval. The 10 roofs marked by two people give the agreement between markers. Marked GeoPackages go in `qgis/returned/`; re-running `s07` and `s08` picks them up.
+Losses 1–3 are measured on every roof on a 0.5 m grid.
+
+**Rooftop objects are assumed, not measured.** The team did not mark the sample roofs, so losses 4–5 come from an assumption. Typical objects are placed at random, with a fixed seed, on the 90 sample roofs. Each roof of 40 m² or more gets one stair room (2.5 m × 4 m) in a corner, plus one more per 500 m², up to four. Every roof gets a 1,000-litre water tank (1.2 m × 1.2 m) per 80 m², at least one. These rules are in `config.yaml` under `objects_assumed`. The area these objects cover and the shade they cast (stair room 2.7 m, tank 2.0 m tall) are then measured with the same code as for marked objects. The resulting shares are applied to every roof by size class. Because the counts are a guess, the step is run with half (fewer objects), the same (central) and 1.5 times (more objects) as many objects. The central case is used for the results, and the other two give the range (`outputs/tables/T7_object_assumed.csv`). Every result carries `objects_source = assumed`. If marked GeoPackages are put in `qgis/returned/`, re-running `s07` and `s08` replaces the assumption with measured shares, and the 10 roofs marked by two people give the agreement between markers.
 
 | Share of roof area | S | M | L | XL | All |
 | --- | --- | --- | --- | --- | --- |
 | Edge strip | 29.4% | 19.9% | 13.5% | 6.6% | 14.0% |
 | Shade | 3.4% | 3.2% | 2.5% | 1.1% | 2.3% |
 | Too narrow for a panel | 0.5% | 0.2% | 0.1% | 0.0% | 0.1% |
-| Objects and their shade | pending | pending | pending | pending | pending |
-| Usable before objects | 66.7% | 76.7% | 83.9% | 92.3% | 83.6% |
+| Objects (assumed) | 26.1% | 16.4% | 7.5% | 5.9% | 10.6% |
+| Shade from objects (assumed) | 19.5% | 14.9% | 10.0% | 9.5% | 11.8% |
+| **Usable** | 21.1% | 45.4% | 66.4% | 76.9% | **61.1%** |
 
-**Energy (`s08`).** kWp = usable m² / 10 (MNRE rule); roofs with less than 10 m² usable are not viable. Panels = floor(kWp × 1000 / 540). kWh per year = kWp × 1,602. No extra shading factor is applied, because shaded area is already removed. Before rooftop objects, the study area could hold:
+With fewer or more assumed objects the usable share is 70.8% or 49.5%.
 
-| | Value |
-| --- | --- |
-| Viable buildings | 33,602 of 33,927 |
-| Capacity | 480 MWp |
-| Panels | 871,369 |
-| Electricity | 768 GWh per year |
-| Median system on a viable roof | 7.8 kWp |
+**Energy (`s08`).** kWp = usable m² / 10 (MNRE rule); roofs with less than 10 m² usable are not viable. Panels = floor(kWp × 1000 / 540). kWh per year = kWp × 1,602. No extra shading factor is applied, because shaded area is already removed.
 
-These are upper bounds until the object losses are in. Per-building results: `outputs/tables/buildings_results.csv`; totals by size class: `outputs/tables/T8_energy_summary.csv`. The CO₂ column uses 0.716 t/MWh from the CEA baseline database; check the latest version before quoting it.
+| | Central case | Range (more to fewer objects) |
+| --- | --- | --- |
+| Viable buildings | 29,186 of 33,927 | |
+| Capacity | 348 MWp | 279–405 MWp |
+| Panels | 629,609 | 504,366–733,499 |
+| Electricity | 557 GWh per year | 447–648 GWh per year |
+| Median system on a viable roof | 5.1 kWp | |
+
+Before rooftop objects the area could hold 480 MWp (768 GWh per year). Small houses lose most: with an assumed stair room and tank on a 20–60 m² roof, only 3,281 of 7,861 still fit 1 kWp of flat-mounted panels. Raised mounting frames over tanks, which are common in India, would add to this. Per-building results: `outputs/tables/buildings_results.csv`; totals by size class: `outputs/tables/T8_energy_summary.csv`; the three object cases: `outputs/tables/T8_energy_object_cases.csv`. The CO₂ column uses 0.716 t/MWh from the CEA baseline database; check the latest version before quoting it.
 
 ## Settings
 

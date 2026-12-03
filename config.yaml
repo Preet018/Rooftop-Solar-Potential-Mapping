@@ -66,6 +66,14 @@ usable:
     other_structure: 2.0
     tree_overhang: 0.0
 
+objects_assumed:              # used only while no marked roofs exist: an ASSUMPTION, not a measurement
+  min_footprint_m2: 40        # smaller roofs get no stair room (often no roof access), only a tank
+  stair_room_m: [2.5, 4.0]    # one stair (headroom) room per building, in a corner of the roof
+  stair_room_per_m2: 500      # plus one more for every 500 m2 of roof (bigger buildings have more stairs)
+  water_tank_m: 1.2           # a 1,000-litre tank on a stand covers about 1.2 m x 1.2 m
+  water_tank_per_m2: 80       # one tank per 80 m2 of roof (about one per household), at least one
+  scenarios: {low: 0.5, central: 1.0, high: 1.5}   # object counts are multiplied by these
+
 energy:
   m2_per_kwp: 10              # MNRE rule
   panel_w: 540
