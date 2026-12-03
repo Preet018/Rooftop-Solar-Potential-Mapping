@@ -203,7 +203,27 @@ One setting is changed at a time. Building heights were tested on the test area 
 
 The confidence test is approximate. The 11,751 extra buildings between 0.70 and 0.762 get the usable share of their size class, without new shadow runs. Chart: `outputs/figures/F11_sensitivity.png`.
 
-## 12. Limitations
+## 12. City-wide scale-up (`s13`)
+
+The detailed model needs a height for every building and a shadow sweep at 255 sun positions, which is too slow for the whole city in the time available. `s13` keeps every other rule and applies shade as a measured share.
+
+- **Buildings.** Google's Bengaluru file is streamed again, keeping rows inside the bounds of the 243 BBMP wards (DataMeet copy, 717 km² after repairing invalid ward shapes). Cleaning is the same as in step 01. A building belongs to the ward that holds its centre. This leaves 922,268 buildings with confidence of at least 0.762 and at least 20 m².
+- **Edge strip and panel fit.** These use the same 0.5 m edge strip and 2 m × 1 m panel-fit test as step 07, on the same 0.5 m grid. The city is processed in 1 km tiles, each building in the tile that holds its centre.
+- **Shade.** In the detailed study area, shade (with the extra narrow strips it creates) removes a share of the area left after the edge strip and panel fit. That share is measured by size class and by the roof cover of the surrounding H3 resolution-9 hexagon, in four bands (0–15, 15–25, 25–30 and over 30%), and applied to every city building in the same class and band. The share rises with roof cover for small and medium houses (from 2.5–3% to 7.5–10.5%) and stays near 1% for very large roofs, because most of a large roof is far from its edges and from neighbouring buildings. Over the city the applied share is 3.6%, against 2.7% in the study area, because the city is more built-up.
+- **Energy.** Energy uses the same rules as step 08. PV output comes from Global Solar Atlas on a 4 × 4 grid over the city (1,566–1,604 kWh per kWp per year), using the point nearest each building.
+- **Hotspots.** The variable is yearly electricity per km² of ward land. Neighbours are queen contiguity (no islands), checked against 8 nearest neighbours, with H3 resolution-8 hexagons (942 of about 0.7 km²) as a check on the unit. Significance comes from 999 permutations, with local results corrected by the false discovery rate (5%).
+
+**Check.** On the 33,927 buildings of the study area, the city method without shade gives 4.930 million m², and the detailed model's area before shade is 4.928 million m², so the two implementations agree. With the measured shares applied, building-level agreement is r = 0.998, with a median difference of 4%. The shares are calibrated on hexagons with up to 48.6% roof cover. Only 0.8% of city buildings (1.0% of the electricity) are in more built-up hexagons, where shade may be underestimated.
+
+**Results.**
+- **Totals:** 922,268 buildings, 81% of roof area usable, 11.0 GWp, 19.9 million panels and 17,454 GWh per year. This is the technical potential before rooftop objects.
+- **Clustering:** across wards, Moran's I = 0.49 (p = 0.001). It is 0.42 with 8 nearest neighbours and 0.61 on the hexagons.
+- **Hot spots:** Gi* finds 20 hot-spot wards in the dense west-centre. They cover 2.7% of the land and give 4.8% of the electricity.
+- **Cold spots:** 25 cold-spot wards, mostly large outer wards, cover 24.6% of the land and give 17.1% of the electricity.
+- **Rooftop objects:** the assumed objects of step 07, applied as shares by size class, would lower the total by 17%, 30% or 45%.
+- **Comparison:** a 2018 aerial LiDAR survey that mapped trees and other obstacles estimated about 3.2 GW from about 8 lakh rooftops [16]. Our technical maximum is 3.4 times that, and the high-objects what-if (6.0 GWp) about twice. The gap is a reminder that obstacles, trees and practical limits cut the real potential well below the technical one.
+
+## 13. Limitations
 
 - **Rooftop objects are not removed.** The headline is a technical potential. If objects are like the assumed ones, real usable area is 16–42% lower. This is the largest open uncertainty.
 - **Small houses agree poorly with Google.** Open Buildings often splits rows of attached houses that Google joins, and the satellite images behind the two datasets are not aligned.
@@ -213,18 +233,20 @@ The confidence test is approximate. The 11,751 extra buildings between 0.70 and 
 - **One yield value.** Panel orientation, inverter sizing, dust and degradation over time are not modelled per building.
 - **Technical, not economic, potential.** Ownership, roof strength, grid limits and cost are not considered.
 - **Buildings are from one snapshot,** and newer construction is missing.
+- **City-wide shade is not modelled building by building.** It is applied as the share measured in the study area, by size and roof cover. Building heights in the city centre may differ from those in the study area.
 
-## 13. Reproducing the results
+## 14. Reproducing the results
 
 ```bash
 pip install -r requirements.txt
 python run_pipeline.py --tier full --steps s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12
+python run_pipeline.py --steps s13
 python -m pytest -q tests
 ```
 
 Step `s10` needs a Google Solar API key (see the README). Its answers are cached in `data/raw/solar_api/`, so a re-run makes no new requests. The run uses a fixed random seed (42), so results repeat exactly.
 
-## 14. References
+## 15. References
 
 1. Lee, S., Iyengar, S., Feng, M., Shenoy, P., & Maji, S. (2019). DeepRoof: A data-driven approach for solar potential estimation using rooftop imagery. *Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining (KDD '19)*, 2105–2113.
 2. Krapf, S., Bogenrieder, L., Netzler, F., Balke, G., & Lienkamp, M. (2022). RID—Roof Information Dataset for computer vision-based photovoltaic potential assessment. *Remote Sensing*, 14(10), 2299. https://doi.org/10.3390/rs14102299
@@ -241,3 +263,4 @@ Step `s10` needs a Google Solar API key (see the README). Its answers are cached
 13. Ord, J. K., & Getis, A. (1995). Local spatial autocorrelation statistics: distributional issues and an application. *Geographical Analysis*, 27(4), 286–306.
 14. Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. *Journal of the Royal Statistical Society: Series B*, 57(1), 289–300.
 15. Government of India (2024). PM Surya Ghar: Muft Bijli Yojana. Approved by the Union Cabinet on 29 February 2024 for rooftop solar on one crore households, with a subsidy of up to ₹78,000 per household. https://www.india.gov.in/spotlight/pm-surya-ghar-muft-bijli-yojana
+16. Mongabay India (April 2018). Innovative aerial survey maps rooftop solar energy potential for Bengaluru. https://india.mongabay.com/2018/04/innovative-aerial-survey-maps-rooftop-solar-energy-potential-for-bengaluru/

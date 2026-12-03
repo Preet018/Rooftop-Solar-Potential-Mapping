@@ -2,7 +2,7 @@
 
 Course project for DAS 703 Geographic Information Systems, IIIT Bangalore.
 
-For every building around IIIT-B and Electronic City, this project estimates the usable roof area, the number of 540 W solar panels and the yearly electricity, using only open data. It then looks for areas with the highest potential and checks the results against the Google Solar API and against campus roofs.
+For every building around IIIT-B and Electronic City, this project estimates the usable roof area, the number of 540 W solar panels and the yearly electricity, using only open data. It then looks for areas with the highest potential, checks the results against the Google Solar API, and scales the model up to all 243 BBMP wards of Bengaluru.
 
 The project is built in phases. This file grows as each phase is finished.
 
@@ -17,6 +17,7 @@ python run_pipeline.py --tier full --steps s01 s02   # buildings and heights for
 python run_pipeline.py --tier full --steps s03 s04 s05 s07 s08   # sunlight, shadows, usable area, energy
 python run_pipeline.py --tier full --steps s09 s10 s11   # hotspots, Google comparison (cached), sensitivity
 python run_pipeline.py --tier full --steps s12           # maps, charts and the web map
+python run_pipeline.py --steps s13                       # the whole city (243 BBMP wards); also refreshes the web map
 python -m pytest -q tests                  # geometry and rule checks
 ```
 
@@ -51,6 +52,7 @@ Downloads go to `data/`, which is not tracked by git.
 | 3 Usable area and energy | `s07` usable area, `s08` kWp, panels, kWh | done; rooftop objects not removed (technical potential), with a what-if |
 | 4 Hotspots and validation | `s09` hotspots, `s10` Google Solar API, `s11` sensitivity | done |
 | 5 Maps and web map | `s12` maps, charts, web map; `docs/METHODS.md`, `docs/SLIDE_GUIDE.md` | done |
+| 6 Whole city | `s13` all 243 BBMP wards, ward hotspots | done |
 
 **Buildings (`s01`).** 69,327 outlines lie in the study area plus the 300 m buffer. Keeping confidence of at least 0.762 leaves 41,682, and dropping footprints under 20 m² leaves 40,247. Of these, 33,927 are inside the study area and get results; 6,320 sit in the buffer and only cast shadows. The count after every filter is in `outputs/tables/T3_cleaning_counts.csv`.
 
@@ -204,16 +206,66 @@ The other figures come from earlier steps:
 - Hot and cold spots use red and blue around a neutral grey.
 - Every map has a scale bar, north arrow, legend with units, data sources and projection.
 
-**Web map.** `outputs/web/index.html` is a single 3.4 MB file. Double-click it to open it in a browser; no server or internet connection is needed for the data. The basemap (light map or satellite) loads only when the computer is online.
+**Web map.** `outputs/web/index.html` is a single 3.7 MB file. Double-click it to open it in a browser; no server or internet connection is needed for the data. The basemap (light map or satellite) loads only when the computer is online.
 - It shows all 33,927 buildings coloured by yearly electricity.
 - Clicking a building shows its roof area, losses, usable area, kWp, panels, MWh per year and height.
 - The search box finds a building by its number.
 - Layers add the hexagon potential and the hot and cold spots.
+- After step 13, two more layers show the 243 city wards, and a button zooms out to the whole city.
+- Clicking a building, hexagon or ward opens its details. (Until 4 December only the search box opened them: a second drawing layer on top caught the clicks.)
 - Leaflet 1.9.4 (BSD-2 licence) is included in `src/web/vendor/`.
 
 **Methods and slides:**
 - `docs/METHODS.md` describes every step, the checks, the limitations and the references.
 - `docs/SLIDE_GUIDE.md` maps the 14 slides to their figures, with the points to say and answers to likely questions.
+
+## Phase 6: the whole city
+
+`s13` scales the model up to all 243 BBMP wards (717 km²) in about two minutes.
+
+**Method.** Every rule of the detailed model is kept except the shadow sweep. The sweep needs a height for every building and 255 sun positions, which is too slow for a million buildings.
+- **Buildings:** the same filters. 922,268 buildings have confidence of at least 0.762, are at least 20 m² and have their centre inside a ward.
+- **Edge strip and panel fit:** the same rules on the same 0.5 m grid.
+- **Shade:** applied as the share it removes in the detailed study area. The share depends on building size and on the roof cover of the surrounding hexagon, in bands of 0–15, 15–25, 25–30 and over 30%. Small and medium houses in built-up areas lose the most: 7.5–10.5% above 30% roof cover, against about 1% for very large roofs.
+- **PV output:** from Global Solar Atlas on a 4 × 4 grid over the city (1,566–1,604 kWh per kWp), using the nearest point.
+
+**Check.**
+- **Without shade:** run on the 33,927 buildings of the study area, the city method gives the same area as the detailed model before shade (4.930 against 4.928 million m²).
+- **With shade:** applying the shade shares, buildings agree with r = 0.998 and a median difference of 4% per building.
+- **Outside the calibration:** only 0.8% of the city's buildings (1.0% of its electricity) stand in hexagons more built-up than any part of the study area. Shade there may be underestimated.
+
+**Results** (`outputs/tables/T13_*.csv`):
+
+| | Whole city | Detailed study area |
+| --- | --- | --- |
+| Buildings | 922,268 | 33,927 |
+| Usable share of roof area | 81% | 84% |
+| Capacity | 11.0 GWp | 480 MWp |
+| 540 W panels | 19.9 million | 871,369 |
+| Electricity | 17,454 GWh per year | 768 GWh per year |
+
+- **By size:** medium and large buildings give 72% of the electricity, very large ones 24% and small houses 5%.
+- **Clustering:** across the 243 wards, Moran's I = 0.49 (p = 0.001). It is 0.42 with 8 nearest neighbours and 0.61 on 942 H3 hexagons at resolution 8, so the pattern holds with other neighbours and units.
+- **Hot spots:** Gi* (false discovery rate 5%) finds 20 hot-spot wards in the dense west-centre of the city, such as Rajaji Nagar, Basaveshwara Nagar, Govindaraja Nagar and Kamakshipalya. They cover 2.7% of the city's land and give 4.8% of its electricity: 42.5 GWh per km², against 26.2 in wards that are not significant.
+- **Cold spots:** 25 wards, mostly large outer ones such as Hemmigepura, Kogilu and Jakkuru. They cover 24.6% of the land and give 17.1% of the electricity.
+- **Largest totals:** big outer wards lead because of their size (Hemmigepura 311 GWh, Whitefield 287 and Belathur 281 GWh per year). Per km², the densest wards are Vrisabhavathi Nagar and Dayananda Nagar (57 and 56 GWh per km²).
+- **Confidence limit:** 0.70 gives 18% more and 0.803 gives 22% less.
+- **Rooftop objects:** with the assumed objects of step 07, the total would be 17%, 30% or 45% lower (9.1, 7.7 or 6.0 GWp).
+
+**Comparison with published work.** A 2018 aerial LiDAR survey of Bengaluru, which mapped trees and other obstacles, put the potential at about 3.2 GW from about 8 lakh rooftops. Our building count is similar (9.2 lakh), but our capacity is 3.4 times higher. Ours is the technical maximum before rooftop objects and trees, and even the high-objects what-if (6.0 GWp) is about twice the survey. Obstacles, trees and practical limits clearly matter, which is why the per-building and per-ward pattern is more useful than the city total.
+
+**Outputs:**
+
+| File | Shows |
+| --- | --- |
+| `outputs/maps/M5_city_potential.png` | Potential per ward and ward hot and cold spots |
+| `outputs/tables/T13_wards.csv` | Every ward, ranked by yearly electricity |
+| `outputs/tables/T13_city_summary.csv`, `T13_city_moran.csv`, `T13_city_clusters.csv` | City totals by size class and the ward statistics |
+| `outputs/tables/T13_calibration.csv` | Shade shares measured in the study area, used city-wide |
+| `outputs/tables/T13_city_confidence.csv`, `T13_city_object_cases.csv` | City totals at other confidence limits and with assumed rooftop objects |
+| `outputs/rooftop_solar_buildings.gpkg` | Also has layers `city_wards` and `city_hexagons_res8` |
+
+The building outlines for the city (418 MB, kept in `data/raw/`) are not tracked; `s13` downloads them again if they are missing.
 
 ## Settings
 
@@ -228,7 +280,7 @@ The comparison with the Google Solar API needs a key. Set it as the `SOLAR_API_K
 ```
 config.yaml        all settings and assumptions
 run_pipeline.py    runs the steps in order
-src/               one file per step (s00 ... s12), shared helpers, web map template (src/web/)
+src/               one file per step (s00 ... s13), shared helpers, web map template (src/web/)
 docs/              METHODS.md, SLIDE_GUIDE.md and guides for the team (QGIS setup, marking rooftop objects)
 qgis/              files for marking rooftop objects in QGIS; marked copies go in qgis/returned/
 data/              downloaded and intermediate data (not tracked)

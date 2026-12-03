@@ -52,6 +52,7 @@ SOURCE = ("Data: Google Open Buildings v3 and 2.5D Temporal (2023), Global Solar
 SIZE_NAMES = {"S": "Small (20–60 m²)", "M": "Medium (60–150 m²)", "L": "Large (150–500 m²)",
               "XL": "Very large (over 500 m²)", "all": "All buildings"}
 HALO = [pe.withStroke(linewidth=3, foreground="white")]
+CITY_GPKG = ROOT / "data" / "interim" / "city" / "wards_city.gpkg"
 
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": "#999999", "axes.labelcolor": INK, "xtick.color": INK2,
                      "ytick.color": INK2, "axes.titlesize": 12, "axes.titleweight": "bold", "figure.facecolor": "white"})
@@ -501,7 +502,17 @@ def web_map(b: gpd.GeoDataFrame, path):
     hexes["geometry"] = hexes.geometry.set_precision(1e-6)
     aoi = aoi_gdf("full").to_crs(WGS84)
     x0, y0, x1, y1 = aoi.total_bounds
+    city = None
+    if CITY_GPKG.exists():
+        w = gpd.read_file(CITY_GPKG, layer="wards").to_crs(WGS84)
+        w = w[["ward_no", "ward", "area_km2", "buildings", "capacity_mwp", "energy_gwh_yr", "gwh_per_km2", "roof_cover_pct",
+               "share_of_city_pct", "gi", "geometry"]].round(2)
+        w["geometry"] = w.geometry.simplify(0.0001).set_precision(1e-5)
+        cs = pd.read_csv(pf["tables"] / "T13_city_summary.csv").iloc[-1]
+        city = {"wards": json.loads(w.to_json()), "buildings": int(cs["buildings"]), "mwp": round(float(cs["capacity_mwp"])),
+                "gwh": round(float(cs["energy_gwh_yr"]))}
     data = {
+        "city": city,
         "bounds": [[y0, x0], [y1, x1]],
         "iiitb": [CFG["aoi"]["iiitb_point"][1], CFG["aoi"]["iiitb_point"][0]],
         "aoi": json.loads(aoi.to_json()),
@@ -544,15 +555,24 @@ def main() -> int:
     chart_monthly_sunlight(pf["figures"] / "F3_monthly_sunlight.png")
     chart_area_losses(pf["figures"] / "F7_area_losses.png")
     chart_energy_by_size(pf["figures"] / "F8_energy_by_size.png")
+    package(b)
+    log.info("saved 4 maps in %s and 4 charts in %s", pf["maps"].relative_to(ROOT), pf["figures"].relative_to(ROOT))
+    return 0
+
+
+def package(b: gpd.GeoDataFrame):
+    """The final GeoPackage and the web map; city layers are added once step 13 has run."""
+    pf = paths("full")
     gpkg = pf["out"] / "rooftop_solar_buildings.gpkg"
     gpkg.unlink(missing_ok=True)
     b.to_file(gpkg, layer="buildings", driver="GPKG")
     gpd.read_file(pf["interim"] / "hex_res9.gpkg").to_file(gpkg, layer="hexagons", driver="GPKG")
+    if CITY_GPKG.exists():
+        for layer, name in (("wards", "city_wards"), ("hexagons_res8", "city_hexagons_res8")):
+            gpd.read_file(CITY_GPKG, layer=layer).to_file(gpkg, layer=name, driver="GPKG")
     log.info("GeoPackage: %s (%d buildings, %.1f MB)", gpkg.relative_to(ROOT), len(b), gpkg.stat().st_size / 1e6)
     size = web_map(b, pf["web"] / "index.html")
     log.info("web map: %s (%.1f MB)", (pf["web"] / "index.html").relative_to(ROOT), size / 1e6)
-    log.info("saved 4 maps in %s and 4 charts in %s", pf["maps"].relative_to(ROOT), pf["figures"].relative_to(ROOT))
-    return 0
 
 
 if __name__ == "__main__":

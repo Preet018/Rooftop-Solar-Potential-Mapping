@@ -1,0 +1,5 @@
+case,capacity_mwp,energy_gwh_yr,change_pct
+technical potential (rooftop objects not removed),10998.2,17454.1,0.0
+what-if: low assumed objects,9129.2,14488.5,-17.0
+what-if: central assumed objects,7720.9,12253.7,-29.8
+what-if: high assumed objects,5994.5,9514.3,-45.5

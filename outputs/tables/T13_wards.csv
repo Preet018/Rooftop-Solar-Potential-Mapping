@@ -1,0 +1,244 @@
+ward_no,ward,area_km2,buildings,viable,roof_cover_pct,usable_m2,capacity_mwp,panels,energy_gwh_yr,gwh_per_km2,share_of_city_pct,lisa,gi
+35,Hemmigepura,32.91,16248,16247,7.26,1973746.43,197.37,357437,310.78,9.44,1.78,Low-Low,cold spot
+110,Whitefield,10.99,7926,7926,18.92,1799187.18,179.92,329283,287.08,26.12,1.64,not significant,not significant
+105,Belathur,14.45,11777,11774,14.49,1762601.85,176.26,320526,281.34,19.47,1.61,not significant,not significant
+116,Doddakanahalli,12.58,9425,9423,16.03,1716105.23,171.61,313028,273.42,21.73,1.57,Low-Low,cold spot
+6,Kogilu,16.28,14463,14458,11.74,1558559.75,155.85,281494,249.63,15.34,1.43,Low-Low,cold spot
+112,Varthuru,22.39,11079,11079,8.31,1550805.52,155.08,281669,247.45,11.05,1.42,not significant,not significant
+83,Kalkere,8.0,12068,12066,22.16,1444893.88,144.49,261619,230.2,28.76,1.32,not significant,not significant
+106,Hudi,9.0,6856,6854,18.5,1437621.14,143.76,262792,229.69,25.51,1.32,not significant,not significant
+81,Horamavu,11.88,11527,11525,13.81,1342551.67,134.25,242893,214.05,18.01,1.23,not significant,not significant
+8,Jakkuru,11.63,11005,11005,13.9,1332315.68,133.23,241263,212.26,18.24,1.22,Low-Low,cold spot
+113,Munnekollala,9.41,8462,8461,16.73,1312592.76,131.26,238898,209.03,22.22,1.2,not significant,not significant
+23,Nelagadderanahalli,4.67,5356,5354,31.51,1276284.11,127.63,233676,201.95,43.28,1.16,not significant,not significant
+49,Rajarajeshwari Nagar,7.55,10166,10164,19.13,1172712.7,117.27,212118,184.45,24.45,1.06,not significant,not significant
+28,Dodda Bidarakallu,8.22,11152,11152,17.01,1125036.58,112.5,202759,178.02,21.66,1.02,not significant,not significant
+115,Bellanduru,9.5,5206,5205,12.93,1055456.12,105.55,192828,167.85,17.67,0.96,Low-Low,cold spot
+48,Jnana Bharathi,9.95,7740,7740,12.81,1053203.79,105.32,191150,165.79,16.67,0.95,not significant,not significant
+111,Hagadur,6.65,7689,7688,18.98,1038986.73,103.9,188558,165.79,24.92,0.95,Low-Low,cold spot
+226,Kalena Agrahara,10.33,7436,7436,12.03,1034634.89,103.46,187927,164.58,15.93,0.94,not significant,not significant
+218,Subramanyapura,8.71,8921,8921,13.88,981312.04,98.13,177309,155.12,17.8,0.89,not significant,not significant
+88,Basavanapura,5.01,8699,8698,24.06,966148.32,96.61,174584,154.29,30.81,0.88,not significant,not significant
+29,Vidyamanyanagar,5.0,8722,8722,23.28,933989.32,93.4,168584,147.76,29.57,0.85,not significant,not significant
+60,Aramane Nagara,7.47,4627,4627,14.53,927886.33,92.79,169490,147.15,19.69,0.84,not significant,not significant
+114,Marathahalli,4.25,5100,5099,25.48,919219.61,91.92,167645,146.18,34.38,0.84,not significant,not significant
+1,Kempegowda,11.37,7797,7797,9.51,883665.91,88.37,159730,141.17,12.41,0.81,Low-Low,cold spot
+108,Dodda Nekkundi,5.88,5137,5137,17.4,865202.76,86.52,157676,137.6,23.38,0.79,not significant,not significant
+17,Shettihalli,6.5,7740,7739,16.46,865404.22,86.54,156389,137.04,21.1,0.79,not significant,not significant
+93,HAL Airport,7.29,3838,3836,13.14,832315.01,83.23,152202,132.36,18.16,0.76,not significant,not significant
+11,Byatarayanapura,9.82,6579,6579,10.37,831885.13,83.19,150769,132.33,13.47,0.76,Low-Low,cold spot
+31,Doddagollarahatti,7.37,8962,8962,14.27,839481.53,83.95,151034,132.19,17.94,0.76,not significant,not significant
+224,Anjanapura,11.22,8440,8437,9.23,829459.29,82.94,149434,131.82,11.75,0.76,not significant,not significant
+227,Begur,7.13,7290,7289,13.46,775028.14,77.5,139891,124.05,17.41,0.71,not significant,not significant
+9,Amrutahalli,3.95,7277,7276,24.54,776836.53,77.68,140237,123.25,31.18,0.71,Low-Low,cold spot
+228,Naganathapura,4.87,5655,5654,18.64,754668.44,75.47,136936,120.82,24.8,0.69,not significant,not significant
+32,Ullal,5.15,8740,8739,18.82,764546.86,76.45,137236,120.35,23.36,0.69,not significant,not significant
+232,HSR - Singasandra,3.26,4713,4713,26.99,736161.34,73.62,133984,117.58,36.05,0.67,not significant,not significant
+34,Bande Mutt,6.78,6436,6435,13.42,745343.46,74.53,134813,117.3,17.31,0.67,Low-Low,cold spot
+230,Agara,3.63,5859,5858,24.91,735735.89,73.57,133311,117.06,32.24,0.67,not significant,not significant
+221,Konanakunte,4.51,6173,6173,19.54,716430.95,71.64,129621,113.87,25.26,0.65,not significant,not significant
+239,Hulimavu,4.71,5131,5131,18.03,702425.94,70.24,127549,111.64,23.71,0.64,not significant,not significant
+40,Veeramadakari,5.53,3499,3499,14.69,701498.27,70.15,128158,111.1,20.08,0.64,not significant,not significant
+4,Atturu Layout,5.15,7225,7225,16.79,689226.46,68.92,124025,110.09,21.39,0.63,Low-Low,cold spot
+46,Sir M. Vishweshwaraiah,3.65,6150,6149,23.57,690489.53,69.05,124785,108.73,29.79,0.62,not significant,not significant
+181,Shantala Nagar,4.13,3822,3821,19.54,685614.08,68.56,125063,108.24,26.19,0.62,Low-Low,cold spot
+104,Kadugodi,5.37,5224,5222,15.26,676269.37,67.63,122641,108.04,20.12,0.62,not significant,not significant
+41,Peenya,2.86,3731,3731,28.17,681901.88,68.19,124401,107.91,37.7,0.62,not significant,not significant
+128,Vasanth Nagar,4.35,3902,3902,18.58,681499.78,68.15,124254,107.83,24.79,0.62,not significant,not significant
+16,Kammagondanahalli,4.35,6957,6956,19.29,668761.76,66.88,120366,106.14,24.39,0.61,Low-Low,cold spot
+87,Medahalli,3.29,6365,6364,25.29,664919.56,66.49,119949,106.06,32.27,0.61,not significant,not significant
+15,Kuvempunagar,7.36,6125,6124,11.07,658118.0,65.81,118781,104.85,14.24,0.6,not significant,not significant
+13,Dodda Bommasandra,4.45,4719,4718,17.8,660550.96,66.05,119962,104.75,23.52,0.6,not significant,not significant
+7,Thanisandra,4.13,6776,6776,19.82,649520.94,64.95,116914,103.62,25.11,0.59,Low-Low,cold spot
+86,K R Puram,4.43,5480,5480,17.98,647398.88,64.74,117155,103.17,23.3,0.59,not significant,not significant
+223,Chunchaghatta,2.96,6269,6268,26.75,628679.7,62.87,113304,99.92,33.76,0.57,not significant,not significant
+10,Kempapura,5.85,5109,5109,13.14,629389.03,62.94,114017,99.81,17.07,0.57,not significant,not significant
+90,Mahadevapura,3.67,4899,4898,20.78,625629.15,62.56,113413,99.59,27.16,0.57,not significant,not significant
+47,Nalvadi Krishnaraja Wadior Park,3.4,6208,6206,23.16,629104.55,62.91,113388,99.02,29.1,0.57,not significant,not significant
+225,Gottigere,4.77,7410,7409,16.33,613010.51,61.3,109838,97.43,20.44,0.56,not significant,not significant
+219,Vasanthpura,3.47,5516,5514,21.53,602373.89,60.24,108785,95.69,27.6,0.55,not significant,not significant
+2,Chowdeswari,6.96,4785,4783,10.13,578739.56,57.87,104805,92.44,13.28,0.53,Low-Low,cold spot
+233,Rupenaagrahara,2.95,3710,3709,23.06,570568.08,57.06,103816,91.2,30.89,0.52,not significant,not significant
+24,Rajagopal Nagar,1.86,3837,3837,36.95,569437.01,56.94,103543,90.11,48.53,0.52,not significant,not significant
+109,AECS Layout,2.4,3652,3651,27.99,556355.99,55.63,101183,88.63,36.98,0.51,not significant,not significant
+5,Yelahanka Satellite Town,4.05,4765,4765,16.64,549613.21,54.96,99392,87.79,21.68,0.5,Low-Low,cold spot
+94,Hennur,3.57,4961,4961,18.79,542476.14,54.25,97969,86.35,24.2,0.49,not significant,not significant
+82,Babusab Palya,2.7,5156,5152,24.93,539672.59,53.96,97365,85.98,31.81,0.49,not significant,not significant
+100,Banasavadi,2.63,5253,5250,25.51,533388.38,53.34,96173,84.98,32.35,0.49,not significant,not significant
+45,Vijayanagara Krishnadevaraya,2.96,4337,4337,22.08,532368.04,53.24,96410,83.96,28.38,0.48,not significant,not significant
+12,Kodigehalli,2.44,5180,5179,27.05,523721.09,52.37,94384,83.05,34.09,0.48,not significant,not significant
+3,Someshwara,3.87,4233,4232,16.22,512598.47,51.26,92800,81.87,21.17,0.47,Low-Low,cold spot
+240,Vinayakanagar,2.48,3027,3027,24.33,507422.14,50.74,92457,80.59,32.44,0.46,not significant,not significant
+67,Sanjaya Nagar,3.1,4322,4320,20.19,505513.96,50.55,91467,80.17,25.83,0.46,not significant,not significant
+50,Marappana Palya,1.9,3098,3098,31.67,505045.98,50.5,91993,80.09,42.15,0.46,not significant,not significant
+186,Koramangala,3.22,3723,3723,18.65,495114.27,49.51,89827,78.67,24.41,0.45,not significant,not significant
+117,C V Raman Nagar,3.04,2773,2773,18.87,485560.43,48.56,88558,77.31,25.4,0.44,not significant,not significant
+14,Vidyaranyapura,2.23,4743,4743,27.03,479410.67,47.94,86413,76.35,34.23,0.44,High-Low,cold spot
+236,Devarachikkanahalli,1.79,4123,4122,33.04,477090.63,47.71,86291,76.07,42.43,0.44,not significant,not significant
+107,Garudachar Playa,2.32,3029,3029,24.24,473850.96,47.39,86222,75.48,32.57,0.43,not significant,not significant
+197,Shakambari Nagar,2.22,3843,3843,26.19,470848.52,47.08,85300,74.34,33.51,0.43,not significant,not significant
+129,Sampangiram Nagar,3.55,2925,2924,15.55,463584.4,46.36,84390,73.19,20.64,0.42,not significant,not significant
+30,Herohalli,2.89,4687,4687,20.16,463240.04,46.32,83481,73.18,25.3,0.42,not significant,not significant
+238,Arakere,2.32,3832,3831,24.39,460431.3,46.04,83350,73.18,31.58,0.42,not significant,not significant
+243,Kudlu,3.33,3514,3514,16.62,456725.47,45.67,82828,73.12,21.94,0.42,not significant,not significant
+198,J P Nagar,1.94,3495,3495,29.03,461467.06,46.15,83679,72.91,37.57,0.42,not significant,not significant
+84,Ramamurthy Nagara,1.99,5086,5084,29.27,454669.42,45.47,81650,72.44,36.39,0.42,not significant,not significant
+229,Ibluru,3.42,2850,2850,15.68,451054.15,45.11,82098,72.02,21.06,0.41,not significant,not significant
+22,Chokkasandra,2.19,4037,4036,25.54,451287.5,45.13,81569,71.41,32.54,0.41,not significant,not significant
+51,Nagapura,1.72,3920,3920,32.46,445546.29,44.55,80592,70.66,41.14,0.4,High-High,hot spot
+26,Hegganahalli,1.5,3891,3891,36.96,446483.45,44.65,80730,70.65,47.03,0.4,not significant,not significant
+66,Radhakrishna Temple,1.95,3841,3839,28.4,444544.54,44.45,80400,70.5,36.17,0.4,not significant,not significant
+122,New Thippasandra,2.63,2915,2914,19.87,438452.72,43.84,79737,69.73,26.53,0.4,not significant,not significant
+99,HRBR Layout,2.09,4340,4338,26.17,435215.22,43.52,78393,69.34,33.18,0.4,not significant,not significant
+133,Gandhinagar,1.92,2647,2647,27.21,437861.8,43.79,79774,69.2,35.98,0.4,not significant,not significant
+33,Kengeri,2.57,4136,4136,21.01,433215.04,43.32,78162,68.19,26.57,0.39,Low-Low,cold spot
+196,Byrasandra,2.2,3333,3332,23.76,429058.63,42.91,77789,67.74,30.74,0.39,not significant,not significant
+89,Devasandra,2.83,3024,3024,17.64,416110.71,41.61,75564,66.3,23.41,0.38,not significant,not significant
+202,Ganesh Mandir ward,1.66,3930,3930,31.65,416956.56,41.7,75258,65.83,39.69,0.38,not significant,not significant
+237,Bilekhalli,3.04,2922,2922,16.24,408093.83,40.81,74101,64.86,21.36,0.37,not significant,not significant
+118,Lal Bahadur Nagar,3.78,2815,2815,12.59,398672.25,39.87,72427,63.52,16.82,0.36,not significant,not significant
+61,Malleswaram,1.81,2664,2664,26.14,390896.23,39.09,71066,61.99,34.26,0.36,not significant,not significant
+19,Defence Colony,1.61,3756,3756,30.48,389038.6,38.9,70146,61.56,38.22,0.35,not significant,not significant
+199,Sarakki,1.54,3609,3608,31.62,389777.67,38.98,70374,61.55,39.87,0.35,not significant,not significant
+64,Kadu Malleshwara,1.36,2902,2902,34.93,387067.2,38.71,70240,61.38,45.11,0.35,not significant,not significant
+222,RBI layout,1.83,3608,3608,26.18,384136.08,38.41,69311,61.05,33.28,0.35,not significant,not significant
+146,Dr. Raj Kumar,1.32,2629,2629,35.65,386680.96,38.67,70296,61.05,46.33,0.35,High-High,hot spot
+174,Vishveshwara Puram,2.48,2652,2652,18.68,383482.39,38.35,69689,60.54,24.38,0.35,not significant,not significant
+36,Chatrapati Shivaji,1.72,2089,2088,25.92,377512.92,37.75,68865,59.87,34.84,0.34,not significant,not significant
+121,Old Thippasandra,2.06,2895,2895,22.18,376191.92,37.62,68193,59.83,29.0,0.34,not significant,not significant
+217,Uttarahalli,1.34,3507,3507,35.32,376526.63,37.65,67967,59.5,44.49,0.34,not significant,not significant
+91,A Narayanapura,1.67,3270,3270,27.35,367595.23,36.76,66430,58.56,35.13,0.34,not significant,not significant
+178,Domlur,2.27,2931,2931,19.89,367261.33,36.73,66566,58.41,25.79,0.33,Low-Low,cold spot
+39,Kanneshwara Rama,2.27,2461,2461,19.33,365300.96,36.53,66401,57.93,25.52,0.33,not significant,not significant
+165,Chamrajapet,1.55,2590,2590,28.72,365570.48,36.56,66421,57.72,37.29,0.33,not significant,not significant
+18,Bagalakunte,1.95,3424,3424,23.14,363476.62,36.35,65604,57.51,29.54,0.33,not significant,not significant
+173,Sunkenahalli,1.48,3110,3110,30.53,363989.91,36.4,65856,57.47,38.86,0.33,not significant,not significant
+214,Girinagar,1.41,4245,4244,33.2,361371.59,36.14,64784,57.05,40.35,0.33,not significant,not significant
+27,Sunkadakatte,1.25,2882,2882,35.62,359924.48,35.99,65204,56.95,45.74,0.33,not significant,not significant
+180,Agaram,10.24,2445,2445,4.17,357028.45,35.7,64902,56.68,5.53,0.32,Low-Low,cold spot
+206,Padmanabha Nagar,1.34,3548,3547,33.1,346337.26,34.63,62382,54.68,40.94,0.31,not significant,not significant
+92,Vijnana Nagar,2.06,2904,2903,20.43,342538.3,34.25,61998,54.47,26.43,0.31,not significant,not significant
+189,Suddagunte Palya,1.49,2105,2105,27.48,343520.45,34.35,62570,54.23,36.46,0.31,not significant,not significant
+193,N S Palya,1.36,2826,2826,31.12,342702.83,34.27,62053,54.11,39.72,0.31,not significant,not significant
+187,Adugodi,2.07,2689,2689,20.1,342107.78,34.21,62010,54.03,26.04,0.31,not significant,not significant
+123,Jalakanteshwara Nagara,1.46,2620,2620,28.25,338337.8,33.83,61361,53.81,36.78,0.31,not significant,not significant
+85,Vijinapura,1.48,3619,3617,28.21,327487.23,32.75,58826,52.17,35.27,0.3,not significant,not significant
+142,Sriramamandir,1.06,2781,2781,38.41,325813.88,32.58,58957,51.46,48.61,0.29,High-High,hot spot
+80,Pulikeshinagar,2.22,2700,2700,17.88,323383.0,32.34,58559,51.28,23.13,0.29,not significant,not significant
+44,Veera Sindhura Lakshamana,1.39,3660,3659,30.12,323300.67,32.33,58036,51.16,36.92,0.29,High-High,hot spot
+192,BTM Layout,1.47,2819,2819,27.2,322344.64,32.23,58286,50.89,34.64,0.29,not significant,not significant
+124,Jeevanbhima Nagar,2.47,2148,2148,15.39,318673.1,31.87,57940,50.68,20.49,0.29,not significant,not significant
+172,Dharmaraya Swamy Temple,1.36,2476,2475,28.69,319422.98,31.94,57934,50.43,37.13,0.29,not significant,not significant
+175,Ashoka Pillar,1.69,2328,2328,22.52,314836.98,31.48,57160,49.71,29.38,0.28,not significant,not significant
+74,Kaval Bairasandra,2.1,3041,3041,18.71,312395.24,31.24,56370,49.54,23.64,0.28,not significant,not significant
+201,Umamaheshwara,1.25,2718,2718,31.28,313328.35,31.33,56662,49.47,39.68,0.28,not significant,not significant
+21,T Dasarahalli,1.09,3110,3110,36.1,310905.84,31.09,56021,49.2,44.98,0.28,not significant,not significant
+149,Kaveripura,1.12,2328,2328,34.12,311131.7,31.11,56453,48.98,43.83,0.28,High-High,hot spot
+164,Avalahalli,1.07,2690,2690,36.04,309414.24,30.94,55988,48.85,45.79,0.28,not significant,not significant
+210,Basavanagudi,1.11,3196,3195,35.27,308400.7,30.84,55524,48.69,43.72,0.28,not significant,not significant
+98,Kacharkanahalli,1.63,3214,3211,23.48,304073.1,30.4,54705,48.44,29.69,0.28,not significant,not significant
+25,Rajeshwari Nagar,1.21,3404,3401,32.62,305453.68,30.54,54850,48.33,40.08,0.28,High-High,hot spot
+241,Puttenahalli - Sarakki Lake,1.34,2440,2440,27.11,293338.67,29.33,53100,46.62,34.78,0.27,not significant,not significant
+161,Attiguppe,1.41,2775,2774,26.11,293335.37,29.33,52934,46.2,32.87,0.26,not significant,not significant
+145,Kamakshipalya,0.99,2779,2779,37.29,291316.24,29.13,52555,46.01,46.43,0.26,High-High,hot spot
+43,Ranadheera Kanteerava,1.04,3346,3345,36.27,288995.41,28.9,51826,45.73,44.01,0.26,High-High,hot spot
+235,Bommanahalli,0.97,2198,2197,35.87,285504.14,28.55,51771,45.47,46.89,0.26,not significant,not significant
+200,Yediyur,1.15,2785,2785,31.52,287823.09,28.78,51926,45.44,39.46,0.26,not significant,not significant
+96,Kadugondanahalli,1.31,2895,2895,27.34,285260.3,28.53,51370,45.32,34.59,0.26,not significant,not significant
+58,Vrisabhavathi Nagar,0.79,2652,2652,45.53,284177.49,28.42,51295,44.87,56.96,0.26,not significant,not significant
+70,Hebbala,1.32,2827,2827,26.37,276068.56,27.61,49729,43.78,33.17,0.25,not significant,not significant
+38,J P Park,1.38,2843,2842,25.5,275724.48,27.57,49642,43.73,31.76,0.25,not significant,not significant
+102,Lingarajapura,1.43,2779,2778,23.95,274180.13,27.42,49355,43.65,30.46,0.25,not significant,not significant
+119,New Bayappanahalli,3.66,2068,2068,9.05,273182.47,27.32,49577,43.45,11.89,0.25,not significant,not significant
+171,Sudham Nagara,1.07,2049,2047,30.84,268489.56,26.85,48693,42.39,39.77,0.24,not significant,not significant
+231,Mangammanapalya,1.06,2891,2891,31.55,262897.27,26.29,47243,42.05,39.53,0.24,not significant,not significant
+68,Vishwanath Nagenahalli,1.01,2681,2680,32.96,263938.77,26.39,47526,41.86,41.26,0.24,not significant,not significant
+188,Lakkasandra,1.78,1728,1727,17.45,262930.98,26.29,47824,41.51,23.32,0.24,not significant,not significant
+185,Ejipura,1.06,2839,2838,30.93,256408.04,25.64,46081,40.77,38.56,0.23,High-Low,cold spot
+20,Mallasandra,1.21,3176,3176,27.64,256708.3,25.67,45961,40.62,33.51,0.23,not significant,not significant
+120,Hoysala Nagar,1.56,2305,2305,20.21,254969.37,25.5,46067,40.55,26.02,0.23,not significant,not significant
+62,Subramanya Nagar,0.94,2542,2540,34.17,255270.81,25.53,45986,40.48,43.01,0.23,High-High,hot spot
+103,Maruthi Seva Nagar,1.8,2270,2268,17.38,253465.34,25.34,45808,40.38,22.49,0.23,not significant,not significant
+220,Yelachenahalli,1.02,2981,2981,32.09,253696.15,25.37,45523,40.27,39.66,0.23,not significant,not significant
+163,Veerabhadranagar,1.49,3020,3020,21.92,255175.49,25.52,45765,40.25,27.07,0.23,not significant,not significant
+59,Mattikere,0.9,2664,2664,35.95,253609.96,25.36,45618,40.22,44.48,0.23,not significant,not significant
+162,Gali Anjenaya Temple ward,1.17,2008,2007,26.41,254966.22,25.5,46224,40.21,34.25,0.23,not significant,not significant
+153,Nagarabhavi,1.42,2304,2304,22.35,254152.54,25.42,45903,40.01,28.21,0.23,not significant,not significant
+215,Katriguppe,0.97,2951,2951,33.97,253272.04,25.33,45413,39.99,41.3,0.23,High-High,hot spot
+150,Marenahalli,0.85,2513,2512,37.71,251950.61,25.19,45391,39.69,46.47,0.23,not significant,not significant
+176,Someshwara Nagar,1.47,1714,1714,19.92,243987.39,24.4,44317,38.52,26.19,0.22,not significant,not significant
+205,Vikram Nagar,1.26,3214,3214,25.23,242916.54,24.29,43365,38.49,30.6,0.22,not significant,not significant
+179,Jogupalya,1.18,2365,2365,25.66,240862.51,24.09,43421,38.3,32.55,0.22,High-Low,cold spot
+211,Hanumanth Nagar,1.16,2914,2914,27.0,242068.75,24.21,43364,38.22,32.87,0.22,not significant,not significant
+144,Basaveshwara Nagar,0.84,2459,2458,36.5,238417.01,23.84,42934,37.78,45.04,0.22,High-High,hot spot
+204,Kumaraswamy Layout,1.02,2802,2801,30.01,238674.63,23.87,42799,37.68,36.94,0.22,not significant,not significant
+242,Jaraganahalli,0.75,2420,2418,40.05,236379.8,23.64,42556,37.55,50.15,0.22,not significant,not significant
+191,Jakkasandra,1.52,2086,2085,19.28,235837.93,23.58,42627,37.49,24.66,0.21,not significant,not significant
+131,Ulsoor,1.86,1995,1995,15.52,235528.27,23.55,42619,37.27,20.05,0.21,Low-Low,cold spot
+52,Mahalakshimpuram,0.94,2580,2580,32.12,234461.34,23.45,42122,37.18,39.4,0.21,not significant,not significant
+190,Madivala,1.03,2225,2224,28.84,234556.16,23.45,42318,37.03,36.11,0.21,not significant,not significant
+159,Hampi Nagar,1.2,2422,2422,24.65,234506.88,23.45,42215,37.02,30.85,0.21,not significant,not significant
+148,Govindaraja Nagar,0.81,2253,2253,36.58,234630.76,23.46,42333,36.98,45.44,0.21,High-High,hot spot
+209,Hosakerehalli,0.89,2801,2800,33.54,230698.9,23.07,41311,36.42,40.9,0.21,not significant,not significant
+155,Nayandahalli,1.08,2084,2084,26.82,231253.39,23.13,41772,36.4,33.83,0.21,not significant,not significant
+135,Okalipuram,0.82,1835,1835,34.26,230096.21,23.01,41692,36.33,44.12,0.21,not significant,not significant
+125,Konena Agrahara,0.89,2055,2055,31.62,227847.27,22.78,41147,36.23,40.57,0.21,not significant,not significant
+141,Rajaji Nagar,0.83,2114,2114,34.64,228067.04,22.81,41145,36.17,43.65,0.21,High-High,hot spot
+154,Chandra Layout,1.6,2420,2420,18.05,229005.09,22.9,41171,36.05,22.54,0.21,not significant,not significant
+183,Neelasandra,1.87,2230,2228,15.03,226505.69,22.65,40848,35.76,19.12,0.2,not significant,not significant
+213,Srinagar,0.84,2901,2900,35.0,222653.89,22.26,39782,35.15,41.8,0.2,not significant,not significant
+143,Shivanagara,0.74,2267,2267,38.41,220649.22,22.06,39737,34.91,47.49,0.2,High-High,hot spot
+132,Dattatreya Temple,0.72,1998,1998,38.72,220056.48,22.01,39751,34.9,48.8,0.2,not significant,not significant
+72,Ganga Nagar,0.88,2190,2190,31.66,219699.94,21.97,39593,34.84,39.62,0.2,not significant,not significant
+69,Manorayanapalya,0.82,2387,2387,34.24,218098.18,21.81,39200,34.59,42.23,0.2,not significant,not significant
+63,Gayithri Nagar,0.65,2366,2366,43.38,217153.75,21.72,39044,34.44,53.33,0.2,High-High,hot spot
+182,Shanthi Nagar,1.25,1883,1883,21.32,218038.67,21.8,39454,34.42,27.45,0.2,not significant,not significant
+177,Hombegowda Nagara,1.09,1914,1914,24.62,216639.83,21.66,39171,34.2,31.45,0.2,not significant,not significant
+42,Lakshmi Devi Nagar,0.81,2183,2182,33.68,213501.83,21.35,38451,33.78,41.82,0.19,not significant,not significant
+73,Jayachamarajendra  Nagar,1.52,2255,2255,17.66,212252.86,21.23,38198,33.66,22.08,0.19,not significant,not significant
+207,Kamakya Nagar,0.77,2661,2660,35.98,212650.31,21.26,38048,33.57,43.33,0.19,not significant,not significant
+75,Kushal Nagar,0.9,2490,2490,29.93,208587.1,20.86,37393,33.08,36.88,0.19,not significant,not significant
+56,Shankar Matt,0.75,2561,2560,36.3,208201.75,20.82,37290,32.99,43.91,0.19,not significant,not significant
+95,Nagavara,0.96,2584,2579,27.43,205143.53,20.51,36698,32.55,34.01,0.19,not significant,not significant
+216,Vidyapeeta ward,0.85,2351,2351,31.11,205677.07,20.57,36914,32.47,38.21,0.19,not significant,not significant
+138,Chickpete,0.71,1949,1946,36.3,205084.31,20.51,36985,32.37,45.41,0.19,not significant,not significant
+134,Subhash Nagar,1.32,1487,1485,18.76,204603.54,20.46,37153,32.35,24.55,0.19,Low-High,hot spot
+212,Srinivasa Nagar,0.72,2537,2536,37.13,202852.88,20.28,36326,32.02,44.6,0.18,not significant,not significant
+208,Deen Dayalu,0.79,2556,2555,33.38,201741.03,20.17,36068,31.85,40.16,0.18,not significant,not significant
+57,Shakthi Ganapathi Nagar,0.67,2264,2264,38.53,200223.29,20.02,35971,31.7,47.25,0.18,High-High,hot spot
+65,Rajamahal Guttahalli,0.72,2116,2116,35.49,199165.86,19.92,35827,31.59,43.82,0.18,not significant,not significant
+194,Gurappanapalya,0.69,1852,1852,36.46,198807.96,19.88,35911,31.39,45.81,0.18,not significant,not significant
+127,Jayamahal,1.36,1916,1915,18.01,196622.75,19.66,35455,31.15,22.88,0.18,not significant,not significant
+136,Binnipete,0.77,1797,1797,31.59,194875.47,19.49,35213,30.77,39.74,0.18,not significant,not significant
+147,Agrahara Dasarahalli,0.69,1870,1869,35.45,192945.08,19.29,34804,30.46,44.23,0.17,High-High,hot spot
+101,Kammanahalli,0.82,2464,2464,30.6,190879.99,19.09,34128,30.41,37.27,0.17,not significant,not significant
+126,Ramaswamy Palya,0.96,1874,1874,24.93,191436.08,19.14,34525,30.36,31.63,0.17,not significant,not significant
+151,Maruthi Mandir ward,0.81,1839,1839,30.05,191653.03,19.17,34573,30.17,37.47,0.17,not significant,not significant
+53,Nandini Layout,0.95,1972,1972,25.13,187486.38,18.75,33711,29.71,31.15,0.17,not significant,not significant
+234,Hongasandra,0.65,1850,1850,35.19,181314.5,18.13,32657,29.03,44.33,0.17,not significant,not significant
+152,Mudalapalya,0.63,1844,1844,34.55,170064.4,17.01,30582,26.77,42.24,0.15,not significant,not significant
+55,Puneet Rajkumar,0.66,2062,2061,33.65,168811.01,16.88,30235,26.73,40.51,0.15,High-High,hot spot
+71,Chamundi Nagara,0.66,1949,1948,33.01,168483.27,16.85,30220,26.72,40.43,0.15,not significant,not significant
+37,Chanakya,0.53,1783,1780,40.44,167823.01,16.78,30190,26.61,49.81,0.15,not significant,not significant
+54,Jai Maruthinagara,0.59,1894,1894,35.38,158987.14,15.9,28481,25.18,42.9,0.14,not significant,not significant
+139,Dayananda Nagar,0.45,1705,1705,45.7,157984.92,15.8,28401,25.05,56.24,0.14,not significant,not significant
+140,Prakash Nagar,0.57,1740,1739,35.0,153832.64,15.38,27635,24.38,43.03,0.14,High-High,hot spot
+158,Hosahalli,0.71,1730,1729,27.79,153494.2,15.35,27534,24.23,34.06,0.14,not significant,not significant
+195,Tilak Nagar,0.7,1312,1311,26.87,152600.71,15.26,27628,24.09,34.32,0.14,not significant,not significant
+170,Azad Nagar,0.68,1517,1517,25.49,136046.39,13.6,24445,21.48,31.6,0.12,not significant,not significant
+157,Vijayanagar,0.54,1379,1379,31.39,134314.49,13.43,24170,21.21,38.97,0.12,not significant,not significant
+79,Sagayarapuram,0.8,1604,1604,20.66,129464.49,12.95,23175,20.53,25.71,0.12,not significant,not significant
+137,Cottonpete,0.76,1216,1214,20.7,125505.57,12.55,22631,19.81,26.17,0.11,not significant,not significant
+97,Venkateshpura,0.59,1954,1953,26.97,120021.72,12.0,21245,19.04,32.01,0.11,not significant,not significant
+169,Devaraj Urs Nagar,0.46,1007,1006,32.5,120133.18,12.01,21724,18.97,41.42,0.11,not significant,not significant
+203,Banashankari Temple ward,0.57,1380,1380,25.8,115869.58,11.59,20749,18.29,31.9,0.1,not significant,not significant
+78,S K Garden,0.95,1600,1600,15.53,113587.42,11.36,20224,18.01,18.89,0.1,not significant,not significant
+76,Muneshwara Nagar,0.52,1766,1764,29.13,112566.09,11.26,19965,17.85,34.65,0.1,not significant,not significant
+160,Bapuji Nagar,0.45,1204,1204,31.2,110638.82,11.06,19869,17.47,38.42,0.1,not significant,not significant
+130,Bharathi Nagar,0.67,1459,1457,21.24,110124.36,11.01,19669,17.44,26.11,0.1,not significant,not significant
+184,Vannarapete,0.67,1334,1333,20.67,109022.7,10.9,19529,17.23,25.6,0.1,Low-Low,cold spot
+156,Kempapura Agrahara,0.34,1050,1049,36.64,96693.77,9.67,17388,15.26,45.03,0.09,not significant,not significant
+167,Jagajivanaram Nagar,0.68,948,948,16.71,91048.61,9.1,16388,14.37,20.99,0.08,not significant,not significant
+168,Padarayanapura,0.51,915,915,21.77,87057.9,8.71,15662,13.74,27.07,0.08,not significant,not significant
+77,Devara Jeevanahalli,0.41,1375,1374,24.96,75456.34,7.54,13287,11.97,29.16,0.07,not significant,not significant
+166,Chalavadipalya,0.44,824,824,20.95,73330.0,7.33,13157,11.58,26.3,0.07,not significant,not significant

@@ -31,6 +31,7 @@ STEPS = [
     ("s10_google_solar", "Compare with the Google Solar API"),
     ("s11_sensitivity", "Sensitivity of results to the main assumptions"),
     ("s12_figures", "Maps, charts and web map"),
+    ("s13_citywide", "City-wide scale-up to every BBMP ward"),
 ]
 
 

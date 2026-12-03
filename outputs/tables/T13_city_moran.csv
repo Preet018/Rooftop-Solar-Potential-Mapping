@@ -1,0 +1,4 @@
+grid,neighbours,cells,islands,morans_i,expected_i,z_perm,p_perm
+BBMP wards (243),queen,243,0,0.492,-0.0041,12.44,0.001
+BBMP wards (243),8 nearest,243,0,0.416,-0.0041,13.78,0.001
+H3 res 8 (~0.7 km2),queen,942,0,0.611,-0.0011,30.48,0.001
