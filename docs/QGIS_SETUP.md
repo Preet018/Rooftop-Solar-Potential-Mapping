@@ -39,4 +39,4 @@ Setup takes about 10 minutes (plus the download if QGIS is not installed).
 - [ ] The project coordinate system says `EPSG:32643`
 - [ ] You can measure a length and an area in metres
 
-The next guide, with the sample roofs and exactly what to draw, comes when the sample file is ready.
+Next: `QGIS_DIGITISING_GUIDE.md`, with your roofs and exactly what to draw.
