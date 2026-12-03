@@ -488,6 +488,7 @@ def web_map(b: gpd.GeoDataFrame, path):
     pf = paths("full")
     geo = b.geometry.simplify(0.3).to_crs(WGS84).values
     code = {k: i for i, k in enumerate(HEIGHT_CODES)}
+    has_econ = "payback_yr" in b
     rows = []
     for r, g in zip(b.itertuples(), geo):
         if g.geom_type != "Polygon":
@@ -496,7 +497,10 @@ def web_map(b: gpd.GeoDataFrame, path):
         flat = np.vstack([xy[:1], np.diff(xy, axis=0)]).ravel().tolist()
         rows.append([int(r.bldg_id), r.size_class, round(r.footprint_m2), round(r.setback_m2), round(r.shade_m2),
                      round(r.usable_m2), round(r.kwp, 1), int(r.panels), round(r.kwh_yr / 1000, 1), round(r.co2_t_yr, 1),
-                     round(r.height_m, 1), code.get(r.height_src, 0), flat])
+                     round(r.height_m, 1), code.get(r.height_src, 0)]
+                    + ([round(r.cost_inr), round(r.subsidy_inr), round(r.saving_inr_yr),
+                        None if pd.isna(r.payback_yr) else round(r.payback_yr, 1)] if has_econ else [])
+                    + [flat])
     hexes = gpd.read_file(pf["interim"] / "hex_res9.gpkg").to_crs(WGS84)
     hexes = hexes[["gwh_per_km2", "buildings", "roof_cover_pct", "gi", "geometry"]].round({"gwh_per_km2": 1, "roof_cover_pct": 1})
     hexes["geometry"] = hexes.geometry.set_precision(1e-6)
@@ -522,6 +526,7 @@ def web_map(b: gpd.GeoDataFrame, path):
         "energy": {"breaks": ENERGY_BREAKS, "colours": RAMP, "none": LIGHT, "labels": class_labels(ENERGY_BREAKS)},
         "density": {"breaks": DENSITY_BREAKS, "colours": RAMP, "labels": class_labels(DENSITY_BREAKS)},
         "gi": {"hot spot": "#a50f15", "cold spot": "#08519c"},   # darker than on the static map: drawn as outlines over the hexagons
+        "econ": {"tariff": CFG["economics"]["tariff_inr_per_kwh"], "cost": CFG["economics"]["cost_inr_per_kwp"]} if has_econ else None,
         "totals": {"buildings": len(b), "mwp": round(b["kwp"].sum() / 1000), "gwh": round(b["kwh_yr"].sum() / 1e6)},
         "source": "Data: Google Open Buildings v3 and 2.5D, Global Solar Atlas, NASA POWER. DAS 703 GIS project, IIIT Bangalore.",
     }
@@ -563,6 +568,9 @@ def main() -> int:
 def package(b: gpd.GeoDataFrame):
     """The final GeoPackage and the web map; city layers are added once step 13 has run."""
     pf = paths("full")
+    econ = pf["interim"] / "buildings_econ.csv"
+    if econ.exists():                       # step 14: cost, subsidy, saving and payback
+        b = b.merge(pd.read_csv(econ), on="bldg_id", how="left")
     gpkg = pf["out"] / "rooftop_solar_buildings.gpkg"
     gpkg.unlink(missing_ok=True)
     b.to_file(gpkg, layer="buildings", driver="GPKG")

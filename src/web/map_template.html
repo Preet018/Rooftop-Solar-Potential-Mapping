@@ -84,7 +84,7 @@ map.on("zoomend", outlines);
 const SRC = D.height_src;
 buildings.on("click", (e) => {
   const r = D.b[e.layer.options.idx];
-  const [id, cls, foot, edge, shade, usable, kwp, panels, mwh, co2, h, hs] = r;
+  const [id, cls, foot, edge, shade, usable, kwp, panels, mwh, co2, h, hs, cost, sub, save, pay] = r;
   const viable = kwp > 0;
   const rows = [
     ["Roof (footprint)", `${fmt(foot)} m²`],
@@ -97,10 +97,17 @@ buildings.on("click", (e) => {
     ["CO₂ avoided", viable ? `${fmt(co2, 1)} t per year` : "–"],
     ["Height", `${fmt(h, 1)} m (${SRC[hs]})`],
   ];
+  if (D.econ && viable) rows.push(
+    ["System cost", `₹${fmt(cost)}`],
+    ["PM Surya Ghar subsidy", sub > 0 ? `₹${fmt(sub)}` : "none (over 500 m²)"],
+    ["Saving per year", `₹${fmt(save)}`],
+    ["Simple payback", `${fmt(pay, 1)} years`],
+  );
   L.popup().setLatLng(e.latlng).setContent(
     `<div class="t">Building ${id} · size class ${cls}</div><table>` +
     rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("") +
-    `</table><div class="note">Technical potential: water tanks and other rooftop objects are not removed.</div>`
+    `</table><div class="note">Technical potential: water tanks and other rooftop objects are not removed.` +
+    (D.econ ? ` Cost ₹${fmt(D.econ.cost)} per kWp; saving at ₹${fmt(D.econ.tariff, 2)} per kWh (BESCOM domestic).` : "") + `</div>`
   ).openOn(map);
 });
 

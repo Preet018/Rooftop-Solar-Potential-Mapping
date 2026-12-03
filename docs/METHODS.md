@@ -223,7 +223,22 @@ The detailed model needs a height for every building and a shadow sweep at 255 s
 - **Rooftop objects:** the assumed objects of step 07, applied as shares by size class, would lower the total by 17%, 30% or 45%.
 - **Comparison:** a 2018 aerial LiDAR survey that mapped trees and other obstacles estimated about 3.2 GW from about 8 lakh rooftops [16]. Our technical maximum is 3.4 times that, and the high-objects what-if (6.0 GWp) about twice. The gap is a reminder that obstacles, trees and practical limits cut the real potential well below the technical one.
 
-## 13. Limitations
+## 13. Cost and payback (`s14`)
+
+Each viable building gets a system cost, a subsidy, a yearly saving and a simple payback.
+- **Cost:** kWp × ₹50,000 per kWp, installed, GST included. MNRE's benchmark for a 3 kW system is about ₹1.45 lakh (about ₹48,000 per kW), but market quotes are often higher [18]. ₹40,000 and ₹70,000 are tested.
+- **Subsidy:** PM Surya Ghar gives ₹30,000 per kW for the first 2 kW and ₹18,000 for the third, at most ₹78,000 per household [15, 19]. The building data do not say how a building is used, so the subsidy goes to buildings under 500 m², counted as one household each, and not to larger ones. This undercounts the subsidy for apartment blocks.
+- **Saving:** kWh per year × ₹5.90 per kWh. BESCOM's domestic tariff has two slabs: ₹4.75 up to 100 units and ₹7.00 above, as set in 2023 [17]. For 2024-25 the upper slab was cut by ₹1.10, giving ₹5.90 [17]. ₹4.75 and ₹7.00 are tested. A temporary true-up charge of 56 paise per unit added in May 2026 is not included.
+- **Payback:** (cost − subsidy) ÷ saving, in years. Interest, upkeep, inverter replacement and panel ageing are ignored.
+
+The saving assumes every unit replaces one bought at the domestic rate. Surplus exported to the grid earns less. Homes within the Gruha Jyothi free-electricity limit save less. Commercial buildings pay a different tariff. So the payback of large systems, and of homes that use little electricity, is optimistic.
+
+**Results.**
+- **3 kWp home system:** ₹1.5 lakh, or ₹72,000 after subsidy. It makes 4,806 kWh and saves ₹28,356 a year, paying back in 2.5 years (1.2–5.8 years across the cost and tariff ranges). Without the subsidy it takes 5.3 years (3.6–9.2).
+- **Payback by building size:** in the study area the median is 2.5 years for small houses, 4.2 for medium, 4.8 for large and 5.3 for very large buildings.
+- **Totals:** covering every viable roof would cost ₹2,398 crore in the study area and about ₹55,000 crore city-wide, saving ₹453 crore and about ₹10,300 crore a year.
+
+## 14. Limitations
 
 - **Rooftop objects are not removed.** The headline is a technical potential. If objects are like the assumed ones, real usable area is 16–42% lower. This is the largest open uncertainty.
 - **Small houses agree poorly with Google.** Open Buildings often splits rows of attached houses that Google joins, and the satellite images behind the two datasets are not aligned.
@@ -231,22 +246,22 @@ The detailed model needs a height for every building and a shadow sweep at 255 s
 - **Heights:** 21% of buildings rely on a weak detection or an assumed single storey. The sensitivity test shows this changes the total by less than 1.5%.
 - **Flat roofs only.** All roofs are treated as flat with panels at the best tilt. Pitched or curved roofs are not modelled.
 - **One yield value.** Panel orientation, inverter sizing, dust and degradation over time are not modelled per building.
-- **Technical, not economic, potential.** Ownership, roof strength, grid limits and cost are not considered.
+- **Technical potential, with a simple payback.** Ownership, roof strength and grid limits are not considered. The payback ignores interest, upkeep and the lower price of exported electricity.
 - **Buildings are from one snapshot,** and newer construction is missing.
 - **City-wide shade is not modelled building by building.** It is applied as the share measured in the study area, by size and roof cover. Building heights in the city centre may differ from those in the study area.
 
-## 14. Reproducing the results
+## 15. Reproducing the results
 
 ```bash
 pip install -r requirements.txt
 python run_pipeline.py --tier full --steps s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12
-python run_pipeline.py --steps s13
+python run_pipeline.py --steps s13 s14
 python -m pytest -q tests
 ```
 
 Step `s10` needs a Google Solar API key (see the README). Its answers are cached in `data/raw/solar_api/`, so a re-run makes no new requests. The run uses a fixed random seed (42), so results repeat exactly.
 
-## 15. References
+## 16. References
 
 1. Lee, S., Iyengar, S., Feng, M., Shenoy, P., & Maji, S. (2019). DeepRoof: A data-driven approach for solar potential estimation using rooftop imagery. *Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining (KDD '19)*, 2105–2113.
 2. Krapf, S., Bogenrieder, L., Netzler, F., Balke, G., & Lienkamp, M. (2022). RID—Roof Information Dataset for computer vision-based photovoltaic potential assessment. *Remote Sensing*, 14(10), 2299. https://doi.org/10.3390/rs14102299
@@ -264,3 +279,6 @@ Step `s10` needs a Google Solar API key (see the README). Its answers are cached
 14. Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. *Journal of the Royal Statistical Society: Series B*, 57(1), 289–300.
 15. Government of India (2024). PM Surya Ghar: Muft Bijli Yojana. Approved by the Union Cabinet on 29 February 2024 for rooftop solar on one crore households, with a subsidy of up to ₹78,000 per household. https://www.india.gov.in/spotlight/pm-surya-ghar-muft-bijli-yojana
 16. Mongabay India (April 2018). Innovative aerial survey maps rooftop solar energy potential for Bengaluru. https://india.mongabay.com/2018/04/innovative-aerial-survey-maps-rooftop-solar-energy-potential-for-bengaluru/
+17. BESCOM domestic tariff: The News Minute (June 2023), Revised Karnataka power tariff from June bills (₹4.75 up to 100 units, ₹7 above), https://www.thenewsminute.com/article/revised-ktaka-power-tariff-june-bills-forced-implement-hike-says-bescom-md-178363; and Deccan Herald (2024), Karnataka power panel slashes tariffs (110 paise cut above 100 units), https://www.deccanherald.com/india/karnataka/karnataka-power-panel-slashes-tariffs-2914773
+18. Saur Energy International. What is the cost of a 3 kW rooftop solar? (MNRE benchmark about ₹1.45 lakh for 3 kW). https://www.saurenergy.com/solar-energy-news/what-is-the-cost-of-a-3kw-rooftop-solar-answer-lies-on-firms
+19. Government of NCT of Delhi, Solar portal: central subsidy under PM Surya Ghar (₹30,000 per kW up to 2 kW, ₹18,000 for the third kW, ₹78,000 cap). https://solar.delhi.gov.in/page/central-subsidy

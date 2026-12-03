@@ -85,6 +85,14 @@ energy:
   subsidy_inr: {first_2kw_per_kw: 30000, third_kw: 18000, max: 78000}
   grid_ef_t_per_mwh: 0.716    # CEA CO2 baseline database (verify latest version before quoting)
 
+economics:                    # step 14; simple payback, sources in docs/METHODS.md
+  cost_inr_per_kwp: 50000       # installed cost incl. GST; MNRE benchmark is about 48,000 for a 3 kW system, quotes vary widely
+  cost_range: [40000, 70000]
+  tariff_inr_per_kwh: 5.90      # BESCOM domestic above 100 units: 7.00 (2023) minus 1.10 (FY2024-25)
+  tariff_range: [4.75, 7.00]    # the 2023 rates up to and above 100 units
+  subsidy_max_footprint_m2: 500 # PM Surya Ghar is for households: given to buildings under 500 m2, one household each
+  lifetime_yr: 25
+
 sampling:
   roofs_per_class: {S: 20, M: 25, L: 25, XL: 20}
   overlap_per_class: {S: 2, M: 3, L: 3, XL: 2}   # roofs marked by both people, 10 in total

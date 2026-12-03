@@ -1,0 +1,4 @@
+case,kwp,cost_inr,subsidy_inr,net_cost_inr,kwh_yr,saving_inr_yr,payback_yr,payback_no_subsidy_yr,saving_25yr_inr
+central,3.0,150000.0,78000.0,72000.0,4806,28356,2.5,5.3,636902
+"cheap system, high tariff",3.0,120000.0,78000.0,42000.0,4806,33643,1.2,3.6,799071
+"costly system, low tariff",3.0,210000.0,78000.0,132000.0,4806,22829,5.8,9.2,438727

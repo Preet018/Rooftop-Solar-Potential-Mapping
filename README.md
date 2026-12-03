@@ -18,6 +18,7 @@ python run_pipeline.py --tier full --steps s03 s04 s05 s07 s08   # sunlight, sha
 python run_pipeline.py --tier full --steps s09 s10 s11   # hotspots, Google comparison (cached), sensitivity
 python run_pipeline.py --tier full --steps s12           # maps, charts and the web map
 python run_pipeline.py --steps s13                       # the whole city (243 BBMP wards); also refreshes the web map
+python run_pipeline.py --steps s14                       # cost, subsidy and payback; also refreshes the web map
 python -m pytest -q tests                  # geometry and rule checks
 ```
 
@@ -53,6 +54,7 @@ Downloads go to `data/`, which is not tracked by git.
 | 4 Hotspots and validation | `s09` hotspots, `s10` Google Solar API, `s11` sensitivity | done |
 | 5 Maps and web map | `s12` maps, charts, web map; `docs/METHODS.md`, `docs/SLIDE_GUIDE.md` | done |
 | 6 Whole city | `s13` all 243 BBMP wards, ward hotspots | done |
+| 7 Cost and payback | `s14` cost, PM Surya Ghar subsidy, saving, payback | done |
 
 **Buildings (`s01`).** 69,327 outlines lie in the study area plus the 300 m buffer. Keeping confidence of at least 0.762 leaves 41,682, and dropping footprints under 20 m² leaves 40,247. Of these, 33,927 are inside the study area and get results; 6,320 sit in the buffer and only cast shadows. The count after every filter is in `outputs/tables/T3_cleaning_counts.csv`.
 
@@ -206,12 +208,13 @@ The other figures come from earlier steps:
 - Hot and cold spots use red and blue around a neutral grey.
 - Every map has a scale bar, north arrow, legend with units, data sources and projection.
 
-**Web map.** `outputs/web/index.html` is a single 3.7 MB file. Double-click it to open it in a browser; no server or internet connection is needed for the data. The basemap (light map or satellite) loads only when the computer is online.
+**Web map.** `outputs/web/index.html` is a single 4.5 MB file. Double-click it to open it in a browser; no server or internet connection is needed for the data. The basemap (light map or satellite) loads only when the computer is online.
 - It shows all 33,927 buildings coloured by yearly electricity.
 - Clicking a building shows its roof area, losses, usable area, kWp, panels, MWh per year and height.
 - The search box finds a building by its number.
 - Layers add the hexagon potential and the hot and cold spots.
 - After step 13, two more layers show the 243 city wards, and a button zooms out to the whole city.
+- After step 14, the building details also show the system cost, subsidy, yearly saving and payback.
 - Clicking a building, hexagon or ward opens its details. (Until 4 December only the search box opened them: a second drawing layer on top caught the clicks.)
 - Leaflet 1.9.4 (BSD-2 licence) is included in `src/web/vendor/`.
 
@@ -267,6 +270,28 @@ The other figures come from earlier steps:
 
 The building outlines for the city (418 MB, kept in `data/raw/`) are not tracked; `s13` downloads them again if they are missing.
 
+## Phase 7: cost and payback
+
+`s14` adds what each roof's system would cost and how quickly it pays back. All values are in `config.yaml` (`economics`); sources are in `docs/METHODS.md`.
+
+| Assumption | Value | Range tested |
+| --- | --- | --- |
+| Installed cost, GST included | ₹50,000 per kWp | ₹40,000–70,000. MNRE's benchmark for a 3 kW system is about ₹1.45 lakh; market quotes vary widely. |
+| Electricity saved | ₹5.90 per kWh | ₹4.75–7.00. BESCOM's domestic rate above 100 units was ₹7.00 in 2023 and was cut by ₹1.10 for 2024-25. |
+| PM Surya Ghar subsidy | ₹30,000 per kW for the first 2 kW, ₹18,000 for the third, at most ₹78,000 | given only to buildings under 500 m², one household each |
+
+Payback is simple: (cost − subsidy) ÷ yearly saving. It ignores interest, upkeep and panel ageing, and assumes every unit replaces one bought from BESCOM. Surplus sold to the grid earns less, and homes within the Gruha Jyothi free-electricity limit save less. For both reasons, large systems and those homes pay back more slowly than shown.
+
+**Results** (`outputs/tables/T14_economics.csv`, `T14_home_system.csv`, `outputs/figures/F12_payback.png`):
+- **A typical 3 kWp home system:**
+  - Costs ₹1.5 lakh, or ₹72,000 after the ₹78,000 subsidy.
+  - Makes 4,806 kWh a year and saves about ₹28,000 a year.
+  - Pays back in 2.5 years (1.2–5.8 across the ranges). Without the subsidy it takes 5.3 years (3.6–9.2).
+- **By building size (study area):** median payback is 2.5 years for small houses, 4.2 for medium, 4.8 for large and 5.3 for very large buildings, which get no subsidy. The subsidy matters most for small systems, because it stops growing at 3 kW.
+- **Covering every viable roof:**
+  - In the study area, this would cost ₹2,398 crore (₹242 crore of it subsidy) and save ₹453 crore a year.
+  - City-wide, it would cost about ₹55,000 crore and save about ₹10,300 crore a year. If every building under 500 m² took the subsidy, that would be ₹6,818 crore.
+
 ## Settings
 
 Every assumption (confidence limit, edge strip, shade cut-off, area per kW, panel size and so on) is in `config.yaml`. Change values there, not in the code.
@@ -280,7 +305,7 @@ The comparison with the Google Solar API needs a key. Set it as the `SOLAR_API_K
 ```
 config.yaml        all settings and assumptions
 run_pipeline.py    runs the steps in order
-src/               one file per step (s00 ... s13), shared helpers, web map template (src/web/)
+src/               one file per step (s00 ... s14), shared helpers, web map template (src/web/)
 docs/              METHODS.md, SLIDE_GUIDE.md and guides for the team (QGIS setup, marking rooftop objects)
 qgis/              files for marking rooftop objects in QGIS; marked copies go in qgis/returned/
 data/              downloaded and intermediate data (not tracked)
