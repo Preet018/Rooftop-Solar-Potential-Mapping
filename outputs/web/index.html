@@ -688,6 +688,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #find { display: flex; gap: 6px; margin-top: 6px; }
   #find input { width: 120px; padding: 3px 6px; font: inherit; }
   #find button { font: inherit; padding: 3px 8px; }
+  #msg { color: #b00020; min-height: 0; margin: 4px 0 0; }
+  #msg:empty { display: none; }
 </style>
 </head>
 <body>
@@ -808,7 +810,8 @@ info.onAdd = () => {
     <p class="big"><b>${fmt(D.totals.buildings)}</b> buildings · <b>${fmt(D.totals.mwp)}</b> MWp ·
        <b>${fmt(D.totals.gwh)}</b> GWh per year</p>
     <p class="note">Technical potential before water tanks and other rooftop objects. Click a building or a hexagon for details.</p>
-    <div id="find"><input id="bid" placeholder="Building no." inputmode="numeric"><button id="go">Find</button></div>
+    <div id="find"><input id="bid" placeholder="Building no." inputmode="numeric" aria-label="Building number"><button id="go">Find</button></div>
+    <p class="note" id="msg" role="status"></p>
     <p class="note">${D.source}</p>`;
   L.DomEvent.disableClickPropagation(div);
   return div;
@@ -817,7 +820,9 @@ info.addTo(map);
 const byId = new Map(D.b.map((r, i) => [r[0], i]));
 const find = () => {
   const i = byId.get(Number(document.getElementById("bid").value));
-  if (i === undefined) { alert("No analysed building with that number."); return; }
+  const msg = document.getElementById("msg");
+  if (i === undefined) { msg.textContent = "No analysed building has that number."; return; }
+  msg.textContent = "";
   const p = polys[i];
   if (!map.hasLayer(buildings)) buildings.addTo(map);
   map.fitBounds(p.getBounds(), { maxZoom: 19 });
