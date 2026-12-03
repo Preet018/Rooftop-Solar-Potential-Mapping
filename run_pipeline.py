@@ -29,7 +29,7 @@ STEPS = [
     ("s08_energy", "kWp, panels and kWh per year"),
     ("s09_spatial_stats", "Hexagon grid, Moran's I, LISA and Gi*"),
     ("s10_google_solar", "Compare with the Google Solar API"),
-    ("s11_campus", "Compare with campus roofs"),
+    ("s11_sensitivity", "Sensitivity of results to the main assumptions"),
     ("s12_figures", "Maps, charts and web map"),
 ]
 

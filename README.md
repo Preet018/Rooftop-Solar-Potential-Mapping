@@ -15,6 +15,7 @@ python run_pipeline.py --list              # shows the steps and which are writt
 python run_pipeline.py --tier tierA --steps s01   # run one step on the 3 km x 3 km test area
 python run_pipeline.py --tier full --steps s01 s02   # buildings and heights for the whole area
 python run_pipeline.py --tier full --steps s03 s04 s05 s07 s08   # sunlight, shadows, usable area, energy
+python run_pipeline.py --tier full --steps s09 s10 s11   # hotspots, Google comparison (cached), sensitivity
 python -m pytest -q tests                  # geometry and rule checks
 ```
 
@@ -47,6 +48,7 @@ Downloads go to `data/`, which is not tracked by git.
 | 1 Buildings and heights | `s01` outlines, `s02` heights, `s06` sample roofs | done |
 | 2 Sun and shadows | `s03` sunlight, `s04` height model, `s05` shadows | done |
 | 3 Usable area and energy | `s07` usable area, `s08` kWp, panels, kWh | done; rooftop objects not removed (technical potential), with a what-if |
+| 4 Hotspots and validation | `s09` hotspots, `s10` Google Solar API, `s11` sensitivity | done |
 
 **Buildings (`s01`).** 69,327 outlines lie in the study area plus the 300 m buffer. Keeping confidence of at least 0.762 leaves 41,682, and dropping footprints under 20 m² leaves 40,247. Of these, 33,927 are inside the study area and get results; 6,320 sit in the buffer and only cast shadows. The count after every filter is in `outputs/tables/T3_cleaning_counts.csv`.
 
@@ -112,6 +114,64 @@ The area these objects cover and the shade they cast are measured with the same 
 | Median system on a viable roof | 7.8 kWp | 5.1 kWp (central) |
 
 Per-building results: `outputs/tables/buildings_results.csv`; totals by size class: `outputs/tables/T8_energy_summary.csv`; the what-if cases: `outputs/tables/T8_energy_object_cases.csv`. The CO₂ column uses 0.716 t/MWh from the CEA baseline database; check the latest version before quoting it.
+
+## Phase 4: hotspots, accuracy and sensitivity
+
+**Hotspots (`s09`).** Yearly energy is added up in H3 hexagons at resolution 9 (about 0.1 km² each). The 334 hexagons with at least half their area inside the study area are kept. The variable is GWh per year per km² of land, so hexagons cut by the edge still compare fairly. Neighbours share an edge or a corner (queen), weights are row-standardised, and every test uses 999 random permutations.
+
+| Grid | Neighbours | Cells | Moran's I | p |
+| --- | --- | --- | --- | --- |
+| H3 resolution 9 (~0.1 km²) | queen | 334 | 0.478 | 0.001 |
+| H3 resolution 9 | 8 nearest | 334 | 0.440 | 0.001 |
+| H3 resolution 8 (~0.7 km²) | queen | 52 | 0.308 | 0.001 |
+| 250 m squares | queen | 586 | 0.472 | 0.001 |
+
+Solar potential is clearly clustered, and this holds with other neighbours and other cell sizes; no cell is left without neighbours. The local tests use a false-discovery-rate correction at 5%. LISA finds 10 High-High and 25 Low-Low hexagons, plus one outlier of each kind. Getis-Ord Gi* finds 11 hot spots and 26 cold spots.
+
+| Gi* class | Hexagons | Share of land | Share of energy | Mean GWh per km² | Roof cover | Energy from roofs over 500 m² |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hot spot | 11 | 3.4% | 5.2% | 33.1 | 23.9% | 49.7% |
+| Not significant | 297 | 88.9% | 92.9% | 22.2 | 16.6% | 36.6% |
+| Cold spot | 26 | 7.8% | 1.8% | 4.9 | 3.6% | 47.4% |
+
+Hot spots are where roofs cover a larger share of the land and large roofs give half the energy. Cold spots are mostly open land. Five BBMP wards overlap the study area. HSR–Singasandra has the highest density (36.2 GWh per km²) and Begur the lowest (14.1). The remaining 22.4 km² (62%) lies outside the BBMP limits. Five wards are too few for a Moran's I, so they get a table only (`T9_wards.csv`). Map: `outputs/figures/F9_hotspots.png`.
+
+**Accuracy against the Google Solar API (`s10`).** 30 random buildings per size class (fixed seed) and the 8 largest campus buildings were each requested once (128 requests, all cached in `data/raw/solar_api/`). An answer counts only if Google's building centre lies inside our outline (1 m tolerance). This rule uses position only, so it cannot favour answers that agree.
+
+| Google's answer | S | M | L | XL | All |
+| --- | --- | --- | --- | --- | --- |
+| Matched | 12 | 21 | 23 | 22 | 78 |
+| Larger building (attached houses joined) | 16 | 3 | 3 | 3 | 25 |
+| Smaller nearby structure | 0 | 2 | 3 | 8 | 13 |
+| Similar size, shifted (images not aligned) | 2 | 4 | 1 | 5 | 12 |
+
+| 73 matched random buildings | Correlation r | Median error | Bias |
+| --- | --- | --- | --- |
+| Footprint | 0.83 | 36% | −5% |
+| Usable area | 0.82 | 48% | +14% |
+
+The bias in usable area depends on size: −42% for S, −45% for M, −6% for L and +38% for XL. Within each of S, M and L the correlation is close to zero (r 0.05–0.11), so most of the overall agreement comes from separating small roofs from large ones. Building by building, small houses agree poorly. The main reasons:
+- Open Buildings often splits a row of attached houses, while Google joins them into one building.
+- The satellite images behind the two datasets are not perfectly aligned.
+- On large roofs Google leaves out tanks, stair rooms and roof parts it judges unsuitable, while our headline removes no rooftop objects.
+
+Yield per kWp: Google's median is 1,664 kWh per kWp (DC, panels following the roof), against our 1,602 (AC, Global Solar Atlas at the best tilt), a ratio of 0.96. Google's figure is before inverter losses, so the two are close. Campus buildings are listed one by one in `T10_campus.csv` (5 of the 8 matched). Charts: `outputs/figures/F10_google_comparison.png`.
+
+**Sensitivity (`s11`).** One setting changes at a time; all others stay at their defaults.
+
+| Setting | Tested values | Change in yearly energy |
+| --- | --- | --- |
+| Roof area per kWp | 8 / 12 m² (default 10) | +25.0% / −16.7% |
+| Building confidence limit | 0.70 / 0.803 (default 0.762) | +14.7% / −17.2% |
+| Edge strip | 0.3 / 1.0 m (default 0.5) | +6.1% / −14.6% |
+| Shade limit | 5% / 20% of sunlight lost (default 10%) | −2.3% / +1.9% |
+| Uncertain building heights\* | −2 m / +2 m | −0.2% / +0.2% |
+| Random error on every height\* | standard deviation 2 m | −1.3% |
+| Rooftop objects (assumed what-if) | fewer / central / more | −15.7% / −27.5% / −41.8% |
+
+\* On the 3 km × 3 km test area: the height model and all shadows are recomputed, and the result is compared with the test area's own default run.
+
+The panel-spacing rule and the building confidence limit matter most, then the edge strip. Shade settings and building heights change the total by 2% or less, because only 3.2% of roof area is shaded beyond the limit in the first place. Shifting every height by the same amount would change nothing, since shadows depend only on height differences. The confidence test is approximate: the 11,751 extra buildings between 0.70 and 0.762 get the usable share of their size class, without new shadow runs, and many of them may be false detections (0.762 is Google's limit for 80% precision). If rooftop objects are like the assumed ones, they would matter more than any tested setting. This is the main limitation of the headline numbers. Table: `outputs/tables/T11_sensitivity.csv`; chart: `outputs/figures/F11_sensitivity.png`.
 
 ## Settings
 

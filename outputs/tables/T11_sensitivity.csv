@@ -1,0 +1,17 @@
+assumption,value,usable_km2,capacity_mwp,energy_gwh_yr,area,energy_change_pct
+baseline,defaults,4.797,479.7,768.4,study area,0.0
+edge strip (m),0.3,5.09,508.9,815.2,study area,6.1
+edge strip (m),1.0,4.106,409.6,656.2,study area,-14.6
+shade limit (share of sunlight lost),0.05,4.686,468.5,750.5,study area,-2.3
+shade limit (share of sunlight lost),0.2,4.886,488.6,782.7,study area,1.9
+roof area per kWp (m2),8,4.797,599.6,960.5,study area,25.0
+roof area per kWp (m2),12,4.797,399.7,640.4,study area,-16.7
+building confidence limit,0.7,5.502,550.1,881.3,study area,14.7
+building confidence limit,0.803,3.971,397.1,636.1,study area,-17.2
+rooftop objects (assumed what-if),low,,404.5,648.1,study area,-15.7
+rooftop objects (assumed what-if),central,,347.7,557.0,study area,-27.5
+rooftop objects (assumed what-if),high,,279.2,447.3,study area,-41.8
+baseline (test area),defaults,1.726,172.6,276.5,test area,0.0
+uncertain heights (m),-2,1.724,172.3,276.0,test area,-0.2
+uncertain heights (m),2,1.73,173.0,277.2,test area,0.2
+"random height error, sd (m)",2,1.704,170.4,273.0,test area,-1.3

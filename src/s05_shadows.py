@@ -200,6 +200,29 @@ def check_figure(dsm, loss_grid, transform, b, pos, path):
     plt.close(fig)
 
 
+def yearly_loss(dsm: np.ndarray, recv: np.ndarray, pos: pd.DataFrame, diffuse_kwh_m2: float, progress: bool = False):
+    """Share of yearly sunlight each receiver cell loses to shade.
+
+    Returns the grid (NODATA where no receiver), the flat indices of the receivers and their
+    blocked direct sunlight in Wh/m2 per year.
+    """
+    idx = np.flatnonzero(recv.ravel()).astype(np.int64)
+    mask = np.zeros(dsm.shape, np.uint8)
+    loss = np.zeros(idx.size, np.float64)
+    recv8 = recv.astype(np.uint8)
+    dsm = dsm.astype(np.float32)
+    tol = CFG["dsm"]["shade_tolerance_m"]
+    for i, s in enumerate(pos.itertuples()):
+        cast(dsm, recv8, float(s.azimuth), float(s.elevation), tol, STEP, mask)
+        add_and_reset(mask.ravel(), idx, float(s.weight_wh_m2), loss)
+        if progress and (i + 1) % 50 == 0:
+            log.info("  %d of %d positions", i + 1, len(pos))
+    denom_wh = pos["weight_wh_m2"].sum() + diffuse_kwh_m2 * 1000
+    grid = np.full(dsm.shape, NODATA, np.float32)
+    grid.ravel()[idx] = (loss / denom_wh).astype(np.float32)
+    return grid, idx, loss
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
@@ -222,25 +245,11 @@ def main() -> int:
     analysed = np.zeros(int(ids.max()) + 1, bool)
     analysed[b.loc[b["in_aoi"], "bldg_id"].to_numpy()] = True
     recv = analysed[ids] & (ids > 0)
-    idx = np.flatnonzero(recv.ravel()).astype(np.int64)
-    log.info("%d roof cells to test, %d sun positions", idx.size, len(pos))
-
-    mask = np.zeros(dsm.shape, np.uint8)
-    loss = np.zeros(idx.size, np.float64)
-    recv8 = recv.astype(np.uint8)
-    tol = CFG["dsm"]["shade_tolerance_m"]
+    log.info("%d roof cells to test, %d sun positions", int(recv.sum()), len(pos))
     with Timer(log, "casting shadows"):
-        for i, s in enumerate(pos.itertuples()):
-            cast(dsm, recv8, float(s.azimuth), float(s.elevation), tol, STEP, mask)
-            add_and_reset(mask.ravel(), idx, float(s.weight_wh_m2), loss)
-            if (i + 1) % 50 == 0:
-                log.info("  %d of %d positions", i + 1, len(pos))
-
-    denom_wh = (pos["weight_wh_m2"].sum() + sol["nasa_diffuse_kwh_m2_yr"] * 1000)
-    frac = (loss / denom_wh).astype(np.float32)
+        grid, idx, loss = yearly_loss(dsm, recv, pos, sol["nasa_diffuse_kwh_m2_yr"], progress=True)
+    frac = grid.ravel()[idx]
     direct_frac = loss / pos["weight_wh_m2"].sum()
-    grid = np.full(dsm.shape, NODATA, np.float32)
-    grid.ravel()[idx] = frac
     write(p["interim"] / "shade_loss.tif", grid, transform, nodata=NODATA)
 
     lim = CFG["usable"]["irr_loss_max"]

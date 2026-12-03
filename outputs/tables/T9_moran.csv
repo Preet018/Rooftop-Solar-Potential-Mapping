@@ -1,0 +1,5 @@
+grid,neighbours,cells,islands,morans_i,expected_i,z_perm,p_perm
+H3 res 9 (~0.1 km2),queen,334,0,0.478,-0.003,14.91,0.001
+H3 res 9 (~0.1 km2),8 nearest,334,0,0.44,-0.003,16.83,0.001
+H3 res 8 (~0.7 km2),queen,52,0,0.308,-0.0196,3.64,0.001
+250 m squares,queen,586,0,0.472,-0.0017,22.44,0.001

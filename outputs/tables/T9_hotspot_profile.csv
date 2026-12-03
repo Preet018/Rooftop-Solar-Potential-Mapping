@@ -1,0 +1,4 @@
+gi,hexagons,buildings,energy_gwh,mean_gwh_per_km2,roof_cover_pct,xl_share_pct,mean_building_m2,share_of_energy_pct,share_of_area_pct
+cold spot,26,582.0,13.81,4.93,3.6,47.4,173.15,1.84,7.78
+hot spot,11,1179.0,39.37,33.12,23.91,49.69,241.09,5.24,3.36
+not significant,297,31392.0,698.59,22.21,16.62,36.61,166.59,92.93,88.86
