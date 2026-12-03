@@ -17,3 +17,4 @@ folium==1.0.0
 imageio==2.38.2
 pyyaml==6.0.3
 requests
+pytest==9.1.1

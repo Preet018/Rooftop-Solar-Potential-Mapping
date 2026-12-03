@@ -43,6 +43,7 @@ Downloads go to `data/`, which is not tracked by git.
 | --- | --- | --- |
 | 0 Setup | `s00` source check | done, all 8 sources reachable |
 | 1 Buildings and heights | `s01` outlines, `s02` heights, `s06` sample roofs | done |
+| 2 Sun and shadows | `s03` sunlight, `s04` height model, `s05` shadows | done |
 
 **Buildings (`s01`).** 69,327 outlines lie in the study area plus the 300 m buffer. Keeping confidence of at least 0.762 leaves 41,682, and dropping footprints under 20 m² leaves 40,247. Of these, 33,927 are inside the study area and get results; 6,320 sit in the buffer and only cast shadows. The count after every filter is in `outputs/tables/T3_cleaning_counts.csv`.
 
@@ -58,6 +59,20 @@ Downloads go to `data/`, which is not tracked by git.
 Heights of buildings flagged `raster_low_conf` or `single_storey` are less certain. The results table is `outputs/tables/T2_height_summary.csv`.
 
 **Sample roofs (`s06`).** `qgis/rooftop_objects.gpkg` holds 90 randomly drawn roofs (stratified by size) and the layers for marking water tanks, stair rooms and similar objects. The marking guide is `docs/QGIS_DIGITISING_GUIDE.md`.
+
+**Sunlight (`s03`).** 255 sun positions (the 21st of every month, every 30 minutes, sun above 10°). Each is weighted by the direct sunlight a flat roof gets then, from NASA POWER hourly data for 2015–2024. NASA's direct beam adds up to 17% less than its total minus diffuse, while Global Solar Atlas agrees with the latter, so each month's weights are scaled to NASA's total minus diffuse. A flat roof gets 1,950 kWh/m² a year (Global Solar Atlas: 1,961), 54% of it as direct sunlight. PV output from Global Solar Atlas is 1,602 kWh per kWp per year at IIIT-B (4.39 per day) and varies by less than 0.4% across the area. Monthly figures: `outputs/tables/T4_solar_resource.csv`.
+
+**Height model (`s04`).** A 1 m grid of roof heights over the study area plus buffer (6.6 km × 6.8 km). Ground is flat at 0, and trees are not included because there is no open tree-height data.
+
+**Shadows (`s05`).** For every sun position, every analysed roof cell is checked for anything taller between it and the sun, so a neighbour shades a roof only by the height it rises above that roof. A cell's yearly loss is the weighted share of sunlight it misses; diffuse light is treated as never blocked. The geometry check passes: a 10 m block under a 45° sun casts a 10 m shadow from any direction (`tests/test_shadows.py`, `python -m pytest -q tests`). Results for the study area:
+
+| | Value |
+| --- | --- |
+| Roof area losing more than 10% of its sunlight | 3.2% (small houses 5.5%, roofs over 500 m² 1.3%) |
+| Mean loss over all roof area | 1.0% of yearly sunlight |
+| Roofs with no cell over the 10% limit | 24,617 of 33,927 (73%) |
+
+`outputs/figures/F5_shadow_check.png` shows the shadows on three known blocks. Full table: `outputs/tables/T5_shade_summary.csv`.
 
 ## Settings
 
