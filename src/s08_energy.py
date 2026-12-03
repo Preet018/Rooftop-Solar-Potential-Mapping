@@ -83,20 +83,21 @@ def main() -> int:
     print(t.to_string(index=False))
     a = t.iloc[-1]
     e = CFG["energy"]
-    label = {"pending": "BEFORE rooftop objects (marking pending)", "assumed": "with ASSUMED rooftop objects (not measured)"}
+    label = {"pending": "BEFORE rooftop objects (marking pending)", "not included": "technical potential, rooftop objects not removed",
+             "assumed": "with ASSUMED rooftop objects (not measured)"}
     log.info("%s: %d of %d buildings viable; %.1f MWp, %d panels, %.1f GWh per year (%.0f kWh/kWp/yr)",
              label.get(source, "after all losses (objects measured on marked roofs)"),
              a["viable_buildings"], a["buildings"], a["capacity_mwp"], a["panels"], a["energy_gwh_yr"], pvout)
     if "usable_low_objects_m2" in u:
-        rng = {c: energy(u[f"usable_{c}_objects_m2"], pvout) for c in ("low", "high")}
-        rows = [{"case": c, "capacity_mwp": round(x["kwp"].sum() / 1000, 1), "panels": int(x["panels"].sum()),
-                 "energy_gwh_yr": round(x["kwh_yr"].sum() / 1e6, 1)} for c, x in rng.items()]
-        rows.insert(1, {"case": "central", "capacity_mwp": round(a["capacity_mwp"], 1), "panels": int(a["panels"]),
-                        "energy_gwh_yr": round(a["energy_gwh_yr"], 1)})
+        rows = [{"case": "headline (" + source + ")", "capacity_mwp": round(a["capacity_mwp"], 1), "panels": int(a["panels"]),
+                 "energy_gwh_yr": round(a["energy_gwh_yr"], 1)}]
+        for c in ("low", "central", "high"):
+            x = energy(u[f"usable_{c}_objects_m2"], pvout)
+            rows.append({"case": f"what-if: {c} assumed objects", "capacity_mwp": round(x["kwp"].sum() / 1000, 1),
+                         "panels": int(x["panels"].sum()), "energy_gwh_yr": round(x["kwh_yr"].sum() / 1e6, 1)})
         cases = pd.DataFrame(rows)
         cases.to_csv(p["tables"] / "T8_energy_object_cases.csv", index=False)
-        log.info("range over the assumed object cases (fewer / central / more objects): %s GWh per year",
-                 " / ".join(f"{v:.0f}" for v in cases["energy_gwh_yr"]))
+        print(cases.to_string(index=False))
     log.info("checks: panels cover %.0f%% of usable area (the rest is spacing and walkways); PV output is %.0f%% of the yearly sunlight on a flat roof",
              100 * a["panels"] * e["panel_area_m2"] / a["usable_m2"], 100 * pvout / sol["nasa_total_kwh_m2_yr"])
     log.info("saved %s and %s", (p["interim"] / "buildings_results.gpkg").relative_to(ROOT),

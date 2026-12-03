@@ -17,11 +17,12 @@ Losses are taken off in this order, so no area is counted twice:
 Losses 1-3 are measured on every roof on a 0.5 m grid. Losses 4-5 are measured on the marked sample
 roofs and applied to every other roof as the share of its remaining area, averaged over its size class.
 
-While no marked files exist, losses 4-5 are ASSUMED instead of measured: typical objects (one stair
-room in a corner, 1,000-litre water tanks by roof size; rules in config.yaml, objects_assumed) are
-placed at random on the same 90 sample roofs, and their area and shade are measured exactly as for
-marked objects. This is run for a low, central and high number of objects; the central case is used
-for the results and the other two give the range. Outputs are labelled objects_source = "assumed".
+While no marked files exist, the headline results leave losses 4-5 out (objects_source = "not included"):
+they are the technical potential before rooftop objects. As a what-if, typical objects (one stair room
+in a corner, 1,000-litre water tanks by roof size; rules in config.yaml, objects_assumed) are placed at
+random on the same 90 sample roofs, and their area and shade are measured exactly as for marked
+objects, for fewer, central and more objects. These give extra columns usable_<case>_objects_m2 only,
+unless objects_assumed.use_in_results is true, in which case the central case becomes the headline.
 """
 from __future__ import annotations
 
@@ -340,8 +341,9 @@ def main() -> int:
         a.loc[m, "object_shade_m2"] = a.loc[m, "after_shade_m2"].to_numpy() * (ow["object_shade_cells"] / ow["roof_cells"]).to_numpy()
         a.loc[m, "objects_source"] = "marked"
     else:
-        log.warning("no marked roofs in %s: rooftop objects are ASSUMED (typical objects placed on the sample roofs), not measured",
-                    RETURNED)
+        use = CFG["objects_assumed"]["use_in_results"]
+        log.warning("no marked roofs in %s: headline results %s; assumed objects are computed as a what-if",
+                    RETURNED, "use the central ASSUMED objects" if use else "leave rooftop objects out")
         cases = []
         for name, scale in CFG["objects_assumed"]["scenarios"].items():
             s_roofs, s_objects = assumed_objects(scale, name, setback)
@@ -350,32 +352,31 @@ def main() -> int:
             cases.append(sh.reset_index().assign(case=name, count_scale=scale))
             obj = a["after_shade_m2"] * a["size_class"].map(sh["object_share"])
             shd = a["after_shade_m2"] * a["size_class"].map(sh["object_shade_share"])
-            if name == "central":
+            a[f"usable_{name}_objects_m2"] = a["after_shade_m2"] - obj - shd
+            if name == "central" and use:
                 a["objects_m2"], a["object_shade_m2"] = obj, shd
-            else:
-                a[f"usable_{name}_objects_m2"] = a["after_shade_m2"] - obj - shd
         shares = pd.concat(cases, ignore_index=True)
         shares.to_csv(p["tables"] / "T7_object_assumed.csv", index=False)
         print(shares[["case", "size_class", "roofs", "object_share", "object_shade_share"]].to_string(index=False))
-        a["objects_source"] = "assumed"
+        a["objects_source"] = "assumed" if use else "not included"
 
     a["usable_m2"] = a["after_shade_m2"] - a["objects_m2"].fillna(0) - a["object_shade_m2"].fillna(0)
     keep = ["bldg_id", "size_class", "footprint_m2", "height_m", "height_src", "setback_m2", "shade_m2", "narrow_m2",
             "after_shade_m2", "objects_m2", "object_shade_m2", "usable_m2", "objects_source"]
-    keep += [c for c in ("usable_low_objects_m2", "usable_high_objects_m2") if c in a]
+    keep += [c for c in ("usable_low_objects_m2", "usable_central_objects_m2", "usable_high_objects_m2") if c in a]
     a[keep].round(2).to_csv(p["interim"] / "buildings_usable.csv", index=False)
 
     t = loss_table(a)
     t.to_csv(p["tables"] / "T7_area_losses.csv", index=False)
     print(t.to_string(index=False))
     tot = t.iloc[-1]
-    log.info("of %.2f km2 of roof: edge strip %.1f%%, shade %.1f%%, narrow strips %.1f%%, objects %.1f%%, object shade %.1f%% -> usable %.1f%% (objects: %s)",
-             tot["footprint_m2"] / 1e6, tot["setback_pct"], tot["shade_pct"], tot["narrow_pct"], tot["objects_pct"],
-             tot["object_shade_pct"], tot["usable_pct"], a["objects_source"].iloc[0])
+    pct = lambda v: "not included" if pd.isna(v) else f"{v:.1f}%"  # noqa: E731
+    log.info("of %.2f km2 of roof: edge strip %.1f%%, shade %.1f%%, narrow strips %.1f%%, objects %s, object shade %s -> usable %.1f%%",
+             tot["footprint_m2"] / 1e6, tot["setback_pct"], tot["shade_pct"], tot["narrow_pct"], pct(tot["objects_pct"]),
+             pct(tot["object_shade_pct"]), tot["usable_pct"])
     if "usable_low_objects_m2" in a:
-        log.info("usable share with fewer / more assumed objects: %.1f%% / %.1f%%",
-                 100 * a["usable_low_objects_m2"].sum() / a["footprint_m2"].sum(),
-                 100 * a["usable_high_objects_m2"].sum() / a["footprint_m2"].sum())
+        log.info("what-if, usable share with fewer / central / more assumed objects: %s",
+                 " / ".join(f"{100 * a[f'usable_{c}_objects_m2'].sum() / a['footprint_m2'].sum():.1f}%" for c in ("low", "central", "high")))
     log.info("saved %s", (p["interim"] / "buildings_usable.csv").relative_to(ROOT))
     return 0
 
