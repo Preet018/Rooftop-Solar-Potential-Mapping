@@ -105,7 +105,7 @@ def errors(ours: pd.Series, google: pd.Series) -> dict:
             "mape_pct": round(float((d[ok].abs() / google[ok]).mean() * 100), 1),
             "median_ape_pct": round(float((d[ok].abs() / google[ok]).median() * 100), 1),
             "bias": round(float(d.mean()), 1), "bias_pct": round(float(d.sum() / google.sum() * 100), 1),
-            "r": round(float(np.corrcoef(ours, google)[0, 1]), 3) if len(d) > 2 else np.nan}
+            "r": round(float(np.corrcoef(ours, google)[0, 1]), 4) if len(d) > 2 else np.nan}
 
 
 def figure(m: pd.DataFrame, path):
