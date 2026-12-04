@@ -1,0 +1,129 @@
+bldg_id,group,size_class,status,g_ground_m2,g_array_m2,footprint_m2,usable_m2,g_kwh_per_kwp_dc,mismatch_reason
+48818,random,S,different building,238.19,151.19,41.59,20.12,1639.7,Google's building is larger (attached buildings joined)
+39709,random,S,different building,215.07,139.41,58.69,41.54,1624.05,Google's building is larger (attached buildings joined)
+32454,random,S,different building,45.84,29.45,45.1,31.6,1727.49,"similar size, shifted (images not aligned)"
+64619,random,S,different building,126.2,86.4,28.17,17.85,1725.52,Google's building is larger (attached buildings joined)
+6913,random,S,matched,4.19,0.0,52.4,27.04,,
+7240,random,S,matched,49.78,35.34,47.4,33.24,1707.35,
+13924,random,S,matched,46.01,31.42,53.0,38.95,1665.33,
+62052,random,S,matched,100.92,78.54,26.05,15.17,1744.81,
+59272,random,S,different building,93.98,54.98,55.16,40.61,1698.82,Google's building is larger (attached buildings joined)
+52913,random,S,different building,192.35,119.78,45.6,32.2,1739.93,Google's building is larger (attached buildings joined)
+9823,random,S,different building,751.14,502.67,39.18,26.94,1679.29,Google's building is larger (attached buildings joined)
+15236,random,S,matched,139.14,84.43,27.92,18.07,1708.91,
+73281,random,S,different building,85.57,62.83,53.0,38.92,1763.2,Google's building is larger (attached buildings joined)
+38755,random,S,different building,97.29,66.76,38.72,27.23,1662.02,Google's building is larger (attached buildings joined)
+63345,random,S,different building,256.94,190.46,50.02,30.97,1578.18,Google's building is larger (attached buildings joined)
+58996,random,S,matched,33.74,25.53,35.23,17.9,1761.73,
+27936,random,S,matched,169.09,106.03,56.96,42.73,1677.04,
+55567,random,S,different building,356.04,247.41,26.09,16.08,1604.1,Google's building is larger (attached buildings joined)
+30318,random,S,different building,98.71,54.98,36.67,24.22,1777.74,Google's building is larger (attached buildings joined)
+32981,random,S,different building,20.02,9.82,23.81,14.77,1601.13,"similar size, shifted (images not aligned)"
+33428,random,S,matched,30.79,25.53,20.97,12.78,1635.58,
+41331,random,S,matched,82.79,43.2,45.68,32.91,1582.48,
+33922,random,S,different building,100.29,76.58,55.25,41.37,1652.33,Google's building is larger (attached buildings joined)
+37625,random,S,different building,100.16,86.4,29.07,18.5,1640.63,Google's building is larger (attached buildings joined)
+58257,random,S,matched,19.12,7.85,55.91,39.55,1559.56,
+69744,random,S,matched,117.82,74.62,44.49,31.76,1559.8,
+54392,random,S,different building,83.32,56.94,51.71,38.06,1601.38,Google's building is larger (attached buildings joined)
+49487,random,S,different building,273.48,172.79,53.38,38.94,1757.5,Google's building is larger (attached buildings joined)
+6626,random,S,matched,133.95,76.58,51.51,32.44,1556.44,
+57353,random,S,different building,62.49,37.31,21.77,13.23,1682.98,Google's building is larger (attached buildings joined)
+68942,random,M,different building,85.46,56.94,135.72,105.22,1559.36,Google's building is smaller (a nearby structure)
+5874,random,M,matched,251.54,186.54,105.78,73.17,1600.31,
+17003,random,M,matched,154.41,129.59,67.71,51.56,1552.74,
+72393,random,M,matched,21.04,13.74,125.27,98.04,1783.16,
+23460,random,M,matched,73.11,54.98,64.72,47.95,1756.25,
+27857,random,M,matched,89.72,51.05,87.05,64.09,1617.27,
+24855,random,M,matched,149.01,98.18,108.72,88.12,1628.93,
+12093,random,M,matched,195.87,135.49,116.26,95.08,1721.96,
+42236,random,M,matched,76.98,54.98,123.81,102.27,1639.6,
+35614,random,M,different building,40.65,29.45,96.71,77.33,1583.69,Google's building is smaller (a nearby structure)
+57362,random,M,matched,103.15,84.43,95.16,74.97,1695.19,
+67628,random,M,matched,86.86,60.87,76.4,59.71,1501.95,
+47154,random,M,different building,58.54,39.27,64.63,44.0,1627.96,"similar size, shifted (images not aligned)"
+9788,random,M,matched,313.6,243.48,90.46,62.89,1636.1,
+59376,random,M,matched,91.69,64.8,109.72,89.27,1596.58,
+51052,random,M,matched,158.32,106.03,112.45,91.01,1481.36,
+50089,random,M,different building,255.32,180.65,72.81,56.02,1693.82,Google's building is larger (attached buildings joined)
+27517,random,M,matched,307.96,186.54,67.64,47.99,1645.93,
+70395,random,M,matched,123.73,94.25,115.11,94.02,1779.58,
+55635,random,M,matched,180.55,157.08,82.28,61.68,1581.65,
+34706,random,M,matched,121.06,106.03,79.02,62.01,1717.16,
+51416,random,M,matched,70.63,53.02,126.67,103.94,1643.54,
+30882,random,M,matched,70.78,53.02,124.22,101.35,1638.26,
+24491,random,M,different building,76.72,49.09,83.04,65.8,1733.67,"similar size, shifted (images not aligned)"
+52477,random,M,different building,3813.39,3367.5,78.0,28.33,1703.35,Google's building is larger (attached buildings joined)
+35175,random,M,different building,344.19,239.55,103.51,83.34,1671.69,Google's building is larger (attached buildings joined)
+7361,random,M,different building,59.33,29.45,69.81,53.98,1606.96,"similar size, shifted (images not aligned)"
+32866,random,M,different building,146.05,104.07,101.95,82.53,1512.14,"similar size, shifted (images not aligned)"
+14238,random,M,matched,142.85,111.92,137.04,110.96,1611.66,
+62269,random,M,matched,1244.22,981.78,121.91,100.72,1697.93,
+44610,random,L,different building,889.5,622.45,477.99,412.17,1681.19,Google's building is larger (attached buildings joined)
+40889,random,L,matched,284.75,227.77,305.94,271.26,1704.14,
+41782,random,L,matched,208.21,135.49,154.65,130.61,1660.21,
+31870,random,L,matched,93.09,68.72,155.56,123.64,1669.18,
+57387,random,L,matched,297.53,219.92,192.46,164.64,1675.92,
+48294,random,L,matched,188.52,127.63,217.75,188.59,1702.37,
+16874,random,L,matched,366.33,229.74,186.28,159.69,1775.3,
+5400,random,L,matched,697.29,492.85,343.53,293.68,1661.89,
+17672,random,L,matched,193.98,153.16,495.15,418.59,1645.7,
+59512,random,L,different building,6825.94,5197.53,168.38,140.87,1708.17,Google's building is larger (attached buildings joined)
+2515,random,L,matched,129.03,72.65,155.18,128.93,1641.18,
+49436,random,L,matched,1759.72,1293.98,257.77,215.16,1685.88,
+2186,random,L,different building,2195.66,1545.32,403.89,338.64,1537.6,Google's building is larger (attached buildings joined)
+34570,random,L,different building,53.75,35.34,322.36,282.55,1739.3,Google's building is smaller (a nearby structure)
+73585,random,L,matched,220.29,141.38,421.39,380.77,1676.62,
+64169,random,L,matched,134.41,104.07,193.36,166.49,1729.18,
+25247,random,L,matched,68.21,45.16,189.38,161.41,1656.27,
+22050,random,L,matched,254.67,184.57,254.27,222.91,1671.89,
+6210,random,L,matched,195.33,151.19,197.43,121.86,1750.52,
+29801,random,L,matched,199.15,139.41,191.01,161.18,1730.87,
+47026,random,L,matched,149.4,106.03,184.43,157.92,1603.97,
+31974,random,L,matched,156.95,123.7,168.14,134.03,1380.25,
+41348,random,L,different building,39.32,19.64,208.55,177.16,1460.64,Google's building is smaller (a nearby structure)
+42589,random,L,matched,319.48,263.12,222.89,181.93,1266.99,
+74385,random,L,matched,272.58,196.36,282.8,246.25,1672.76,
+64250,random,L,matched,105.96,64.8,375.61,328.15,1358.18,
+41742,random,L,matched,346.67,310.24,150.49,125.75,1627.47,
+15379,random,L,matched,124.91,64.8,197.21,158.93,1727.85,
+7756,random,L,different building,420.57,318.1,357.08,315.14,1682.3,"similar size, shifted (images not aligned)"
+20102,random,L,different building,83.47,58.91,195.24,166.79,1798.74,Google's building is smaller (a nearby structure)
+47588,random,XL,matched,604.86,406.46,770.07,689.27,1679.41,
+51863,random,XL,different building,2551.07,1820.22,536.24,472.27,1677.02,Google's building is larger (attached buildings joined)
+46019,random,XL,different building,4475.42,3224.16,945.82,878.64,1710.65,Google's building is larger (attached buildings joined)
+52538,random,XL,different building,2015.45,1515.86,710.25,656.55,1727.93,Google's building is larger (attached buildings joined)
+11783,random,XL,matched,431.6,333.8,622.45,558.21,1653.01,
+22179,random,XL,different building,1502.69,1028.9,1373.24,1258.45,1726.94,"similar size, shifted (images not aligned)"
+17573,random,XL,different building,10.59,3.93,513.04,463.61,0.0,Google's building is smaller (a nearby structure)
+69029,random,XL,different building,562.26,349.51,781.99,720.78,1698.52,"similar size, shifted (images not aligned)"
+11153,random,XL,different building,29.95,15.71,1699.96,1328.6,1693.13,Google's building is smaller (a nearby structure)
+36055,random,XL,matched,1191.87,812.91,576.19,510.48,1754.77,
+38654,random,XL,matched,150.22,106.03,625.33,553.47,1662.3,
+70436,random,XL,matched,146.27,94.25,649.72,584.06,1627.09,
+12462,random,XL,matched,802.34,614.59,803.32,743.05,1662.25,
+71768,random,XL,matched,864.33,606.74,922.63,861.78,1727.57,
+28157,random,XL,different building,219.76,166.9,585.89,536.45,1746.94,Google's building is smaller (a nearby structure)
+53176,random,XL,different building,1159.52,920.91,855.4,788.08,1664.53,"similar size, shifted (images not aligned)"
+38574,random,XL,matched,651.46,530.16,633.05,578.82,1753.51,
+72181,random,XL,different building,392.65,296.5,617.82,548.35,1596.66,Google's building is smaller (a nearby structure)
+34503,random,XL,matched,580.94,431.98,767.82,707.99,1695.52,
+8596,random,XL,matched,1018.14,807.02,1849.76,1758.96,1738.1,
+67881,random,XL,matched,600.21,483.03,504.51,459.98,1621.88,
+38428,random,XL,matched,1415.78,1072.1,1511.21,1428.4,1743.58,
+27694,random,XL,matched,1813.57,1519.79,1181.7,1100.22,1727.28,
+29285,random,XL,different building,190.41,133.52,509.92,464.35,1660.02,Google's building is smaller (a nearby structure)
+26014,random,XL,matched,1471.32,1072.1,1073.06,989.47,1696.95,
+6490,random,XL,matched,2518.84,1775.05,3426.96,3288.62,1725.72,
+20051,random,XL,matched,118.36,76.58,748.59,672.19,1555.64,
+25541,random,XL,different building,90.02,60.87,942.72,878.34,1662.81,Google's building is smaller (a nearby structure)
+38383,random,XL,different building,80.69,60.87,682.7,612.27,1660.4,Google's building is smaller (a nearby structure)
+58591,random,XL,matched,2506.32,2049.95,2324.47,2219.18,1651.52,
+59133,campus,XL,matched,1857.37,1392.16,3587.19,3455.5,1759.8,
+67936,campus,XL,matched,2883.12,2203.11,3506.66,3255.43,1703.81,
+39824,campus,XL,different building,2445.67,1694.55,2571.92,2342.63,1697.39,"similar size, shifted (images not aligned)"
+27920,campus,XL,matched,2241.54,1790.76,2445.86,2326.69,1764.08,
+24062,campus,XL,different building,117.74,92.29,2136.65,1856.23,1671.37,Google's building is smaller (a nearby structure)
+1495,campus,XL,matched,168.17,90.32,1781.61,1607.29,1736.01,
+52110,campus,XL,matched,1912.52,1606.19,1618.28,1538.46,1693.18,
+60689,campus,XL,different building,1112.39,875.75,1453.91,1360.67,1749.15,"similar size, shifted (images not aligned)"

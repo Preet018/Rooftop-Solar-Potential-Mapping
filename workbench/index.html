@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rooftop Solar Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a working instrument for a live demo on a laptop: plain words, exact numbers, nothing hidden
+   IDEA a GIS workbench: one live map in the middle, the pipeline as a stack of stages on the left, the selected stage's explanation and dials on the right
+   PICTURE the neighbourhood map itself, redrawn as you pan, zoom, move the sun or change a rule
+   COLOUR white panels, photovoltaic blue #1638a8 for structure and usable roof, sun yellow #ffc21a for the roof under study, shade orange #e8590c
+   TYPE Schibsted Grotesk 800 for stage names and figures, 400/500 for text
+   LAYOUT 3 columns (pipeline 280px · map · explain 380px) over a comparison strip; below 1000px the columns stack */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0d1526;--mut:#4d5870;--line:#dfe3ec;--pv:#1638a8;--pv2:#eef2fc;--sun:#ffc21a;--ok:#0f7a43;--shd:#e8590c;--paper:#f6f4ee}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#e9ecf3;color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+h1{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0;line-height:1.15}
+h2{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:15px;font-weight:700;margin:14px 0 6px}
+p{margin:0 0 10px}
+.app{display:grid;grid-template-columns:280px minmax(0,1fr) 390px;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;gap:0}
+.bar{grid-column:1/-1;background:var(--pv);color:#fff;display:flex;align-items:center;gap:18px;padding:10px 16px;flex-wrap:wrap}
+.bar p{margin:0;color:#dfe6ff;font-size:13px}
+.bld{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.bld button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);min-height:38px}
+.bld button[aria-pressed=true]{background:var(--sun);color:#0d1526;border-color:var(--sun);font-weight:700}
+.pipe{background:var(--bg);border-right:1px solid var(--line);overflow:auto;padding:10px 0}
+.pipe ol{list-style:none;margin:0;padding:0;position:relative}
+.pipe li button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;border:0;border-left:4px solid transparent;border-radius:0;background:none;padding:9px 14px 9px 10px;min-height:0;cursor:pointer;color:var(--ink)}
+.pipe li button:hover{background:var(--pv2)}
+.pipe li button[aria-current=true]{background:var(--pv2);border-left-color:var(--pv)}
+.pipe .n{grid-row:1/3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--pv);color:var(--pv);font-weight:800;font-size:13px;align-self:start;position:relative;z-index:1}
+.pipe li button[aria-current=true] .n{background:var(--pv);color:#fff}
+.pipe li:not(:last-child)::after{content:"";position:absolute;left:23px;margin-top:-6px;height:14px;border-left:2px solid var(--line)}
+.pipe b{font-size:14px}
+.pipe small{display:block;font-size:12.5px;color:var(--mut);line-height:1.35;margin-top:2px}
+.pipe .grp{font-size:12px;color:var(--mut);padding:10px 14px 4px;font-weight:700}
+.mapw{position:relative;background:var(--paper);overflow:hidden}
+.mapw canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.mapw canvas.drag{cursor:grabbing}
+.hud{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;max-width:min(420px,70%);pointer-events:none}
+.hud b{font-size:14px}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:40px;height:40px;min-height:0;padding:0;font-size:18px;background:#fff}
+.legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:3px 12px;max-width:calc(100% - 24px)}
+.legend:empty{display:none}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:#0d1526;color:#fff;font-size:12.5px;padding:6px 9px;border-radius:6px;max-width:260px;display:none;line-height:1.35;z-index:5}
+.side{background:var(--bg);border-left:1px solid var(--line);overflow:auto;padding:16px 18px 24px}
+.kick{font-size:12.5px;color:var(--mut);font-weight:700;margin-bottom:4px}
+.f{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--pv2);border-left:3px solid var(--pv);padding:6px 9px;margin:0 0 8px;overflow-wrap:anywhere}
+.ctl{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;background:#fbfcff}
+.ctl label,.rowl{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:2px}
+.ctl output{font-weight:700;white-space:nowrap}
+.ctl input[type=range]{width:100%;accent-color:var(--pv);height:26px;margin:0 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
+.seg button{min-height:34px;padding:4px 10px;font-size:13px}
+.seg button.on{background:var(--pv);color:#fff}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border:1px solid var(--pv);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button.p{background:var(--pv);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:700}
+.r{text-align:right;white-space:nowrap}
+.okc{color:var(--ok);font-weight:700;white-space:nowrap}
+.dif{color:var(--shd);font-weight:700;white-space:nowrap}
+.src{font-size:12.5px;color:var(--mut);margin-top:12px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.dome{width:100%;aspect-ratio:1/1;max-height:300px;display:block;margin:6px auto}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;width:0;background:var(--sun)}
+.cmp{grid-column:1/-1;background:var(--bg);border-top:1px solid var(--line);padding:4px 16px;overflow-x:auto}
+.cmp table{font-size:13px;min-width:820px}.cmp td,.cmp th{padding:3px 4px}
+.cmp tr{cursor:pointer}
+.cmp tr.sel td{background:#fff8dc}
+.cmp td small{color:var(--mut);font-size:11.5px;display:block}
+.cmp .t{font-weight:700}
+.note{font-size:12.5px;color:var(--mut)}
+.hint[hidden]{display:none}
+.hint{background:#fff8dc;border:1px solid #f3dc8b;border-radius:6px;padding:7px 10px;font-size:13px;margin:8px 0}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 70vh auto auto;height:auto}.pipe{border-right:0;border-bottom:1px solid var(--line);max-height:none}.side{border-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="bar">
+<div><h1>Rooftop solar workbench</h1><p>Our pipeline, live, on three real buildings near IIIT Bangalore. Pick a building, then walk down the pipeline on the left.</p></div>
+<div class="bld" role="group" aria-label="Building">
+<button type="button" data-b="59133" aria-pressed="true">IIIT-B main building</button>
+<button type="button" data-b="66974" aria-pressed="false">Next to a tall block</button>
+<button type="button" data-b="43725" aria-pressed="false">A small house</button>
+</div>
+</header>
+
+<nav class="pipe" aria-label="Pipeline stages"><ol id="pipe"></ol></nav>
+
+<main class="mapw" id="mapw">
+<canvas id="cv" aria-label="Interactive map"></canvas>
+<div class="hud" id="hud">Loading…</div>
+<div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Fit to view" style="font-size:13px">fit</button></div>
+<div class="legend" id="legend"></div>
+<div class="tip" id="tip"></div>
+</main>
+
+<aside class="side" id="side" aria-live="polite"><p class="note" id="loadmsg">Loading data…</p></aside>
+
+<section class="cmp" aria-label="Compare the three buildings"><table id="cmp"></table></section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>Number.isFinite(+v)?Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const GH='https://github.com/Preet018/Rooftop-Solar-Potential-Mapping/blob/main/';
+const IDS=[59133,66974,43725],NAME={59133:'IIIT-B main building',66974:'Next to a tall block',43725:'A small house'};
+const DEF={conf:0.762,setback:'0.5',lim:0.10,m2:10,yld:1602,cost:50000,tariff:5.9};
+let P={...DEF},S=null,HX=null,G=null,D={},bid=59133,stage=0,pick=null,timer=null,hoverSun=null;
+const sunT={month:12,hour:10};
+
+/* ---------------- data ---------------- */
+const bytes=b=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
+const u16=b=>new Uint16Array(bytes(b).buffer);
+const f32=b=>new Float32Array(bytes(b).buffer);
+const bits=(b,n)=>{const a=bytes(b),o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=(a[i>>3]>>(7-(i&7)))&1;return o};
+function prepare(raw){
+  const w=raw.dsm.w,d=u16(raw.dsm.dm),dsm=new Float32Array(w*w);for(let i=0;i<d.length;i++)dsm[i]=d[i]/10;
+  const recv=bits(raw.recv,w*w),idx=[];for(let i=0;i<w*w;i++)if(recv[i])idx.push(i);
+  let r0=1e9,r1=-1,c0=1e9,c1=-1;for(const i of idx){const r=Math.floor(i/w),c=i%w;r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}
+  const Pt=raw.patch,n=Pt.w*Pt.h,inners={};for(const k in Pt.inners)inners[k]={m:bits(Pt.inners[k].m,n),a:Pt.inners[k].a};
+  const t=raw.clean.find(c=>c.id===raw.rec.bldg_id);
+  return {...raw,w,dsm,recv,idx,bbox:[r0,r1,c0,c1],stored:f32(raw.stored_loss),fp:bits(Pt.fp,n),inners,ploss:f32(Pt.loss),tgt:t,yearly:null,cache:{}};
+}
+async function getJSON(u,lab){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);if(!r.body)return r.json();
+  const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(lab&&$('loadmsg'))$('loadmsg').textContent=lab+' '+(n/1e6).toFixed(1)+' MB…'}
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()))}
+
+/* ---------------- colours ---------------- */
+const rampA=(t,a,b)=>{t=Math.max(0,Math.min(1,t));const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=h(a),B=h(b);return A.map((v,i)=>Math.round(v+(B[i]-v)*t))};
+const rgb=a=>'rgb('+a.join(',')+')';
+const hA=h=>rampA(Math.sqrt(h/45),'#dfe5f5','#2f4a9a'),hC=h=>rgb(hA(h));
+const confC=c=>rgb(rampA((c-0.65)/0.3,'#cfe0ff','#1638a8'));
+const lossC=v=>v>P.lim?rgb(rampA((v-P.lim)/0.4,'#f08c00','#7a1f00')):rgb(rampA(v/Math.max(P.lim,1e-6),'#fff7c2','#ffd43b'));
+
+/* ---------------- sun ---------------- */
+function sunPos(mo,d,hIST,lat=12.8447,lon=77.6631,y=2023){
+  const rad=Math.PI/180,ut=hIST-5.5,a=Math.floor((14-mo)/12),yy=y+4800-a,mm=mo+12*a-3;
+  const jdn=d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045,T=(jdn-0.5+ut/24-2451545)/36525;
+  const L0=(280.46646+T*(36000.76983+T*0.0003032))%360,M=357.52911+T*(35999.05029-0.0001537*T),e=0.016708634-T*(0.000042037+0.0000001267*T);
+  const C=Math.sin(M*rad)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*M*rad)*(0.019993-0.000101*T)+Math.sin(3*M*rad)*0.000289;
+  const om=125.04-1934.136*T,lam=L0+C-0.00569-0.00478*Math.sin(om*rad),eps=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos(om*rad);
+  const dec=Math.asin(Math.sin(eps*rad)*Math.sin(lam*rad)),yv=Math.tan(eps*rad/2)**2;
+  const eot=4/rad*(yv*Math.sin(2*L0*rad)-2*e*Math.sin(M*rad)+4*e*yv*Math.sin(M*rad)*Math.cos(2*L0*rad)-0.5*yv*yv*Math.sin(4*L0*rad)-1.25*e*e*Math.sin(2*M*rad));
+  const tst=((ut*60+eot+4*lon)%1440+1440)%1440,ha=(tst/4<0?tst/4+180:tst/4-180)*rad;
+  const zen=Math.acos(Math.sin(lat*rad)*Math.sin(dec)+Math.cos(lat*rad)*Math.cos(dec)*Math.cos(ha));
+  let el=90-zen/rad;const te=Math.tan(el*rad);
+  el+=el>85?0:el>5?(58.1/te-0.07/te**3+0.000086/te**5)/3600:el>-0.575?(1735+el*(-518.2+el*(103.4+el*(-12.79+el*0.711))))/3600:(-20.774/te)/3600;
+  let az=Math.acos((Math.sin(lat*rad)*Math.cos(zen)-Math.sin(dec))/(Math.cos(lat*rad)*Math.sin(zen)))/rad;az=ha>0?(az+180)%360:(540-az)%360;return {el,az}}
+
+/* ---------------- shadow kernel: port of cast() in src/s05_shadows.py ---------------- */
+function cast(dsm,n,az,el,isRecv,mask,box){
+  const step=S.step,tol=S.tol,a=az*Math.PI/180,ur=Math.cos(a),uc=-Math.sin(a),vr=-uc,vc=ur,drop=Math.tan(el*Math.PI/180)*step,cr=n/2,cc=n/2;
+  const reach=0.5*Math.hypot(n,n)+1,lines=Math.floor(2*reach/step)+1;
+  const qs=[[box[0],box[2]],[box[0],box[3]+1],[box[1]+1,box[2]],[box[1]+1,box[3]+1]].map(([r,c])=>(r-cr)*vr+(c-cc)*vc),qlo=Math.min(...qs)-step,qhi=Math.max(...qs)+step;
+  for(let k=0;k<lines;k++){const q=-reach+k*step;if(q<qlo||q>qhi)continue;const r0=cr+q*vr,c0=cc+q*vc;let lo=-reach,hi=reach;
+    if(Math.abs(ur)>1e-9){const t1=-r0/ur,t2=(n-r0)/ur;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}else if(r0<0||r0>=n)continue;
+    if(Math.abs(uc)>1e-9){const t1=-c0/uc,t2=(n-c0)/uc;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}else if(c0<0||c0>=n)continue;
+    let ceil=-1e30;for(let t=lo;t<hi;t+=step){const r=Math.floor(r0+t*ur),c=Math.floor(c0+t*uc);ceil-=drop;
+      if(r>=0&&r<n&&c>=0&&c<n){const i=r*n+c,h=dsm[i];if(isRecv(i,r,c)&&ceil>h+tol)mask[i]=1;if(h>ceil)ceil=h}}}}
+
+/* yearly loss for one building, in chunks */
+function runYear(b,onDone){
+  if(b.yearly||b.running)return;b.running=true;const n=b.w,idx=b.idx,mark=new Uint8Array(n*n),loss=new Float64Array(idx.length),N=S.sun.elevation.length;let i=0;const t0=performance.now();
+  const go=()=>{const end=Math.min(N,i+16);for(;i<end;i++){cast(b.dsm,n,S.sun.azimuth[i],S.sun.elevation[i],k=>b.recv[k]===1,mark,b.bbox);const w=S.sun.weight_wh_m2[i];for(let j=0;j<idx.length;j++)if(mark[idx[j]]){loss[j]+=w;mark[idx[j]]=0}}
+    b.progress=i/N;if(stage===4&&b.rec.bldg_id===bid&&$('yprog'))$('yprog').style.width=(b.progress*100)+'%';
+    if(i<N){setTimeout(go,0);return}
+    const den=S.sun.weight_wh_m2.reduce((a,c)=>a+c,0)+S.diffuse_wh_m2;b.yearly=Float32Array.from(loss,v=>v/den);b.ysecs=((performance.now()-t0)/1000).toFixed(1);b.running=false;onDone&&onDone()};
+  setTimeout(go,0)}
+function cellBlocked(b,k){const n=b.w,r=Math.floor(k/n),c=k%n,mark=new Uint8Array(n*n),out=[];
+  for(let i=0;i<S.sun.elevation.length;i++){cast(b.dsm,n,S.sun.azimuth[i],S.sun.elevation[i],j=>j===k,mark,[r,r,c,c]);if(mark[k]){out.push(i);mark[k]=0}}return out}
+
+/* ---------------- usable roof and money ---------------- */
+function usable(b){
+  const key=P.setback+'|'+P.lim;if(b.cache[key])return b.cache[key];
+  const Pt=b.patch,w=Pt.w,h=Pt.h,n=w*h,inn=b.inners[P.setback],free=new Uint8Array(n),kept=new Uint8Array(n);let ni=0,nf=0,nk=0;
+  for(let i=0;i<n;i++)if(inn.m[i]){ni++;if(!(b.ploss[i]>P.lim)){free[i]=1;nf++}}
+  for(const [rh,rw] of [[2,4],[4,2]])for(let r=0;r+rh<=h;r++)for(let c=0;c+rw<=w;c++){let all=1;for(let a=0;a<rh&&all;a++)for(let q=0;q<rw;q++)if(!free[(r+a)*w+c+q]){all=0;break}
+    if(all)for(let a=0;a<rh;a++)for(let q=0;q<rw;q++)kept[(r+a)*w+c+q]=1}
+  for(let i=0;i<n;i++)nk+=kept[i];
+  const F=b.rec.footprint_m2,im=inn.a,sh=ni?im*(ni-nf)/ni:0,na=ni?im*(nf-nk)/ni:0;
+  return b.cache[key]={inn:inn.m,free,kept,ni,nf,nk,edge:F-im,sh,na,use:Math.max(0,im-sh-na)}}
+function result(b){
+  const R=b.rec,u=usable(b),dropped=R.confidence<P.conf,viable=!dropped&&u.use>=10,y0=R.kwh_yr/(R.usable_m2/10);
+  const kwp=viable?u.use/P.m2:0,pan=viable?Math.floor(kwp*1000/540):0,kwh=viable?kwp*y0*P.yld/1602:0;
+  const k2=Math.round(kwp*100)/100,sub=viable&&R.footprint_m2<500?Math.min(Math.min(k2,2)*30000+Math.min(Math.max(k2-2,0),1)*18000,78000):0,cost=k2*P.cost,sav=kwh*P.tariff;
+  return {...u,dropped,viable,y0,kwp,pan,kwh,sub,cost,sav,pb:viable?(cost-sub)/sav:NaN}}
+const atDef=()=>Object.keys(DEF).every(k=>P[k]==DEF[k]);
+
+/* ---------------- map view ---------------- */
+const cv=$('cv'),V={z:1,px:0,py:0};let ctx,W,H;
+function fit(){V.z=1;V.px=0;V.py=0}
+function baseView(){const B=D[bid],pad=20;if(stage===7||stage===8)return null;const zoomT=stage>=4&&stage<=6;
+  let x=0,y=0,w=B.disp.w,h=B.disp.h;if(zoomT){const p=B.tgt.p;let a=1e9,bb=-1e9,c=1e9,d=-1e9;for(const [px,py] of p){a=Math.min(a,px);bb=Math.max(bb,px);c=Math.min(c,py);d=Math.max(d,py)}const m=Math.max(10,(bb-a)*.25);x=a-m;y=c-m;w=bb-a+2*m;h=d-c+2*m}
+  const k=Math.min((W-2*pad)/w,(H-2*pad)/h);return {k:k*V.z,ox:(W-w*k)/2-x*k,oy:(H-h*k)/2-y*k}}
+function T(v,x,y){return [W/2+(v.ox+x*v.k/V.z-W/2)*V.z+V.px,H/2+(v.oy+y*v.k/V.z-H/2)*V.z+V.py]}
+function inv(v,X,Y){return [((X-V.px-W/2)/V.z+W/2-v.ox)/(v.k/V.z),((Y-V.py-H/2)/V.z+H/2-v.oy)/(v.k/V.z)]}
+function poly(v,p,fill,stroke,lw=1,dash){ctx.beginPath();p.forEach(([x,y],i)=>{const [X,Y]=T(v,x,y);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.setLineDash(dash||[]);ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();ctx.setLineDash([])}}
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function scalebar(v){const opts=[2,5,10,20,50,100],m=opts.find(o=>o*v.k>80)||100,L=m*v.k;ctx.fillStyle='#0d1526';ctx.fillRect(W-L-20,H-24,L,4);ctx.font='600 12px Schibsted Grotesk,sans-serif';ctx.fillText(m+' m',W-L-20,H-30);ctx.fillText('N ↑',W-36,H-46)}
+function raster(v,B,fn){const o=B.disp.off,dw=B.disp.w,dh=B.disp.h,img=new ImageData(dw,dh);
+  for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){const k=(y+o)*B.w+(x+o),c=fn(k),p=(y*dw+x)*4;img.data[p]=c[0];img.data[p+1]=c[1];img.data[p+2]=c[2];img.data[p+3]=255}
+  const off=document.createElement('canvas');off.width=dw;off.height=dh;off.getContext('2d').putImageData(img,0,0);const [X0,Y0]=T(v,0,0),[X1,Y1]=T(v,dw,dh);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,X0,Y0,X1-X0,Y1-Y0)}
+function legend(items){$('legend').innerHTML=items.map(([c,l,s])=>`<span><i style="background:${c};${s||''}"></i>${l}</span>`).join('')}
+
+let shadowNow=null;
+function draw(){
+  if(!S||!D[bid])return;const r=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*r);cv.height=Math.round(H*r);ctx=cv.getContext('2d');ctx.setTransform(r,0,0,r,0,0);
+  ctx.fillStyle='#f6f4ee';ctx.fillRect(0,0,W,H);const B=D[bid];
+  if(stage===7)return drawHex();if(stage===8)return drawScatter();
+  const v=baseView();
+  if(stage===0){for(const q of B.raw){const keep=q.c>=P.conf&&q.a>=20;keep?poly(v,q.p,confC(q.c),'#fff',.8):poly(v,q.p,'rgba(201,42,42,.06)','#c92a2a',1.3,[4,3])}poly(v,B.tgt.p,null,'#ffc21a',3.5)}
+  else if(stage===1||stage===2&&hoverSun==null){for(const c of B.clean)poly(v,c.p,hC(c.h),'#fff',.8);poly(v,B.tgt.p,null,'#ffc21a',3.5)}
+  if(stage===3||stage===2&&hoverSun!=null){
+    const s=stage===2?{el:S.sun.elevation[hoverSun],az:S.sun.azimuth[hoverSun]}:sunPos(sunT.month,21,sunT.hour);
+    const n=B.w,o=B.disp.off,dw=B.disp.w,dh=B.disp.h,mask=new Uint8Array(n*n);
+    if(s.el>0)cast(B.dsm,n,s.az,s.el,(k,rr,c)=>rr>=o&&rr<o+dh&&c>=o&&c<o+dw,mask,[o,o+dh-1,o,o+dw-1]);else mask.fill(1);
+    let sh=0;for(const k of B.idx)if(mask[k])sh++;shadowNow={s,share:sh/B.idx.length};
+    raster(v,B,k=>{const h=B.dsm[k],m=mask[k];return h>0?(m?hA(h).map(q=>Math.round(q*.55)):hA(h)):(m?[150,146,136]:[246,243,234])});
+    poly(v,B.tgt.p,null,'#ffc21a',3);
+    if(s.el>0){const a=s.az*Math.PI/180,R=Math.min(W,H)*.43;ctx.beginPath();ctx.arc(W/2+R*Math.sin(a),H/2-R*Math.cos(a),12,0,7);ctx.fillStyle='#ffc21a';ctx.fill();ctx.strokeStyle='#0d1526';ctx.lineWidth=1;ctx.stroke()}
+  }
+  if(stage>=4&&stage<=6){for(const c of B.clean)poly(v,c.p,c.id===bid?'#ffffff':'#d9dde8','#fff',1)}
+  if(stage===4){const L=B.yearly||B.stored,n=B.w,o=B.disp.off;B.idx.forEach((k,j)=>{const rr=Math.floor(k/n)-o,c=k%n-o,[X,Y]=T(v,c,rr),[X1,Y1]=T(v,c+1,rr+1);ctx.fillStyle=lossC(L[j]);ctx.fillRect(X,Y,X1-X+.5,Y1-Y+.5)});
+    if(pick){const rr=Math.floor(pick.k/n)-o,c=pick.k%n-o,[X,Y]=T(v,c,rr),[X1,Y1]=T(v,c+1,rr+1);ctx.strokeStyle='#0d1526';ctx.lineWidth=3;ctx.strokeRect(X-2,Y-2,X1-X+4,Y1-Y+4)}
+    poly(v,B.tgt.p,null,'#0d1526',1.5)}
+  if(stage===5||stage===6){const Pt=B.patch,u=usable(B),w=Pt.w,res=result(B);
+    for(let rr=0;rr<Pt.h;rr++)for(let c=0;c<w;c++){const i=rr*w+c;if(!B.fp[i])continue;let col='#1638a8';if(!u.inn[i])col='#b9c2d8';else if(!u.free[i])col='#e8590c';else if(!u.kept[i])col='#0f7a43';
+      if(stage===6&&col==='#1638a8')col='#c9d4f2';const [X,Y]=T(v,Pt.x+c/2,Pt.y+rr/2),[X1,Y1]=T(v,Pt.x+(c+1)/2,Pt.y+(rr+1)/2);ctx.fillStyle=col;ctx.fillRect(X,Y,X1-X+.8,Y1-Y+.8)}
+    if(stage===6&&res.viable)drawPanels(v,B,u,res);
+    poly(v,B.tgt.p,null,'#ffc21a',2.5)}
+  scalebar(v);hud()}
+function drawPanels(v,B,u,res){const Pt=B.patch,w=Pt.w,h=Pt.h,used=new Uint8Array(w*h);let placed=0;const gap=Math.max(1,Math.round(2*(P.m2/4.78)-2));
+  for(let r=0;r+2<=h&&placed<res.pan;r+=2+gap)for(let c=0;c+4<=w&&placed<res.pan;c++){let ok=1;for(let a=0;a<2&&ok;a++)for(let q=0;q<4;q++)if(!u.kept[(r+a)*w+c+q]||used[(r+a)*w+c+q]){ok=0;break}
+    if(ok){for(let a=0;a<2;a++)for(let q=0;q<4;q++)used[(r+a)*w+c+q]=1;const [X,Y]=T(v,Pt.x+c/2,Pt.y+r/2),[X1,Y1]=T(v,Pt.x+(c+4)/2,Pt.y+(r+2)/2);ctx.fillStyle='#14306f';ctx.fillRect(X+1,Y+1,X1-X-2,Y1-Y-2);ctx.strokeStyle='#7d93d6';ctx.lineWidth=.6;ctx.strokeRect(X+1,Y+1,X1-X-2,Y1-Y-2);placed++;c+=3}}
+  B.placed=placed}
+function drawHex(){const c=Math.cos(12.86*Math.PI/180);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const h of HX.hexes)for(const [lo,la] of h.p){x0=Math.min(x0,lo*c);x1=Math.max(x1,lo*c);y0=Math.min(y0,-la);y1=Math.max(y1,-la)}
+  const k=Math.min((W-40)/(x1-x0),(H-40)/(y1-y0)),v={k:k*V.z,ox:(W-(x1-x0)*k)/2-x0*k,oy:(H-(y1-y0)*k)/2-y0*k};drawHex.v=v;drawHex.c=c;
+  for(const h of HX.hexes)poly(v,h.p.map(([lo,la])=>[lo*c,-la]),rgb(rampA(Math.sqrt(h.e/50),'#fff3c4','#b02a00')),h.gi==='hot spot'?'#c92a2a':h.gi==='cold spot'?'#1971c2':'#fff',h.gi==='not significant'?.8:2.6);
+  for(const id of IDS){const h=HX.hexes.find(q=>q.cell===HX.home[id]);if(h)poly(v,h.p.map(([lo,la])=>[lo*c,-la]),null,id===bid?'#0d1526':'rgba(13,21,38,.35)',id===bid?4:2)}
+  legend([['#fff3c4','low GWh per km²'],['#b02a00','high'],['#fff','hot spot (Gi*)','border:2px solid #c92a2a'],['#fff','cold spot','border:2px solid #1971c2'],['#fff','this building\'s hexagon','border:3px solid #0d1526']]);hud()}
+function drawScatter(){const ml=60,mr=70,mt=24,mb=100,lo=Math.log10(5),hi=Math.log10(5000),x=q=>ml+(Math.log10(Math.max(q,5))-lo)/(hi-lo)*(W-ml-mr),y=q=>mt+(1-(Math.log10(Math.max(q,5))-lo)/(hi-lo))*(H-mt-mb);drawScatter.f={x,y};
+  ctx.font='12px Schibsted Grotesk,sans-serif';ctx.fillStyle='#4d5870';ctx.strokeStyle='#dfe3ec';ctx.lineWidth=1;
+  for(const t of [10,100,1000]){ctx.beginPath();ctx.moveTo(x(t),mt);ctx.lineTo(x(t),H-mb);ctx.moveTo(ml,y(t));ctx.lineTo(W-mr,y(t));ctx.stroke();ctx.fillText(fmt(t),x(t)-10,H-mb+18);ctx.fillText(fmt(t),ml-38,y(t)+4)}
+  ctx.setLineDash([5,4]);ctx.strokeStyle='#8a94ad';ctx.beginPath();ctx.moveTo(x(5),y(5));ctx.lineTo(x(5000),y(5000));ctx.stroke();ctx.setLineDash([]);
+  const C={S:'#4c72b0',M:'#dd8452',L:'#55a868',XL:'#8172b3'};for(const p of G){ctx.beginPath();ctx.arc(x(p.g),y(p.o),p.id===bid?8:4.5,0,7);ctx.fillStyle=C[p.sc];ctx.globalAlpha=p.grp==='campus'&&p.id!==bid?.45:.85;ctx.fill();ctx.globalAlpha=1;if(p.id===bid){ctx.lineWidth=3;ctx.strokeStyle='#ffc21a';ctx.stroke()}}
+  ctx.fillStyle='#0d1526';ctx.font='600 13px Schibsted Grotesk,sans-serif';ctx.fillText("Google Solar API: area of its largest panel layout (m²)",ml+(W-ml-mr)/2-170,H-mb+40);ctx.fillText('This study: usable roof (m²)',ml+8,mt+12);
+  legend([['#4c72b0','small'],['#dd8452','medium'],['#55a868','large'],['#8172b3','very large'],['#fff','this building','border:3px solid #ffc21a'],['#fff','dashed line = same answer','border:1px dashed #8a94ad']]);hud()}
+
+/* ---------------- HUD and tooltip ---------------- */
+function hud(){const B=D[bid],R=B.rec,res=result(B);let t='';
+  if(stage===0)t=`<b>Building ${R.bldg_id}</b> · confidence ${fmt(R.confidence,2)} · ${res.dropped?'<span class="dif">dropped by the limit</span>':'kept'}`;
+  else if(stage===1)t=`<b>${fmt(B.tgt.h,1)} m tall</b> · hover any building for its height`;
+  else if(stage===2)t=hoverSun==null?'Hover a dot on the sky dome to cast its shadows here':`21 ${MON[S.sun.month[hoverSun]-1]} ${S.sun.time[hoverSun].slice(11)} · ${S.sun.elevation[hoverSun].toFixed(1)}° up`;
+  else if(stage===3&&shadowNow)t=shadowNow.s.el>0?`<b>21 ${MON[sunT.month-1]}, ${hh(sunT.hour)}</b> · sun ${shadowNow.s.el.toFixed(1)}° up · ${(shadowNow.share*100).toFixed(0)}% of this roof in shadow`:`<b>21 ${MON[sunT.month-1]}, ${hh(sunT.hour)}</b> · the sun is down`;
+  else if(stage===4)t=`<b>Yearly sunlight lost</b> · click a square on the roof to see what shades it`;
+  else if(stage===5)t=`<b>${fmt(res.use,1)} m² usable</b> of ${fmt(R.footprint_m2,1)} m² (${fmt(res.use/R.footprint_m2*100)}%)`;
+  else if(stage===6)t=res.viable?`<b>${fmt(res.kwp,2)} kWp · ${fmt(res.pan)} panels · ${fmt(res.kwh)} kWh a year</b>`:(res.dropped?'<b>Dropped</b>: below the confidence limit':'<b>Not viable</b>: under 10 m² usable');
+  else if(stage===7)t='<b>334 hexagons</b> · hover one for its numbers';else t='<b>Google Solar API vs our model</b> · hover a dot';
+  $('hud').innerHTML=t}
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],hh=h=>String(Math.floor(h)).padStart(2,'0')+':'+String(Math.round(h%1*60)).padStart(2,'0');
+function tipAt(X,Y){const B=D[bid],tip=$('tip');let t='';
+  if(stage===7){const v=drawHex.v,c=drawHex.c,[x,y]=inv(v,X,Y),h=HX.hexes.find(q=>inPoly(x,y,q.p.map(([lo,la])=>[lo*c,-la])));if(h)t=`<b>${h.n} buildings</b><br>${fmt(h.e,1)} GWh per km² a year<br>${h.gi}`}
+  else if(stage===8){const f=drawScatter.f;let best=null,bd=144;for(const p of G){const d=(f.x(p.g)-X)**2+(f.y(p.o)-Y)**2;if(d<bd){bd=d;best=p}}if(best)t=`<b>Building ${best.id}</b> (${best.sc}${best.grp==='campus'?', campus':''})<br>Google ${fmt(best.g)} m² · ours ${fmt(best.o)} m²`}
+  else{const v=baseView(),[x,y]=inv(v,X,Y);
+    if(stage===0){const q=B.raw.find(z=>inPoly(x,y,z.p));if(q)t=`Confidence <b>${fmt(q.c,3)}</b> · ${fmt(q.a,1)} m²<br>${q.c>=P.conf&&q.a>=20?'kept':(q.c<P.conf?'dropped: confidence below '+P.conf:'dropped: smaller than 20 m²')}`}
+    else if(stage===4){const n=B.w,o=B.disp.off,k=(Math.floor(y)+o)*n+(Math.floor(x)+o),j=B.idx.indexOf(k);if(j>=0)t=`This 1 m square loses <b>${((B.yearly||B.stored)[j]*100).toFixed(1)}%</b> of its yearly sunlight<br>pipeline: ${(B.stored[j]*100).toFixed(1)}% · click for details`}
+    else if(stage===5||stage===6){const Pt=B.patch,c=Math.floor((x-Pt.x)*2),r=Math.floor((y-Pt.y)*2);if(c>=0&&r>=0&&c<Pt.w&&r<Pt.h&&B.fp[r*Pt.w+c]){const u=usable(B),i=r*Pt.w+c;
+      t=!u.inn[i]?'Edge strip: within '+P.setback+' m of the roof edge':!u.free[i]?`Too shaded: loses ${(B.ploss[i]*100).toFixed(1)}% (limit ${(P.lim*100).toFixed(0)}%)`:!u.kept[i]?'Too narrow: no 2 m × 1 m panel fits here':`Usable · loses ${(B.ploss[i]*100).toFixed(1)}% of yearly sunlight`}}
+    if(!t){const c=B.clean.find(z=>inPoly(x,y,z.p));if(c)t=`<b>${c.id===bid?'This building':'Building '+c.id}</b><br>${fmt(c.h,1)} m tall (${{raster:'2.5D layer',raster_low_conf:'2.5D, low confidence',single_storey:'assumed 1 storey'}[c.src]||c.src})${c.aoi?'':'<br>buffer ring: casts shade only'}`}}
+  if(t){tip.innerHTML=t;tip.style.display='block';tip.style.left=Math.min(X+14,W-270)+'px';tip.style.top=(Y+14)+'px'}else tip.style.display='none'}
+
+/* ---------------- interaction ---------------- */
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:V.px,py:V.py,moved:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3){drag.moved=true;cv.classList.add('drag');V.px=drag.px+dx;V.py=drag.py+dy;draw()}}tipAt(e.clientX-r.left,e.clientY-r.top)});
+cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();cv.classList.remove('drag');if(drag&&!drag.moved)clickAt(e.clientX-r.left,e.clientY-r.top);drag=null});
+cv.addEventListener('pointerleave',()=>{$('tip').style.display='none'});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,f=e.deltaY<0?1.15:1/1.15,z=Math.max(.5,Math.min(12,V.z*f)),g=z/V.z;
+  V.px=X-W/2-(X-W/2-V.px)*g;V.py=Y-H/2-(Y-H/2-V.py)*g;V.z=z;draw()},{passive:false});
+$('zin').onclick=()=>{V.z=Math.min(12,V.z*1.3);V.px*=1.3;V.py*=1.3;draw()};$('zout').onclick=()=>{V.z=Math.max(.5,V.z/1.3);V.px/=1.3;V.py/=1.3;draw()};$('zfit').onclick=()=>{fit();draw()};
+function clickAt(X,Y){if(stage!==4)return;const B=D[bid],v=baseView(),[x,y]=inv(v,X,Y),n=B.w,o=B.disp.off,k=(Math.floor(y)+o)*n+(Math.floor(x)+o),j=B.idx.indexOf(k);if(j<0)return;
+  pick={k,j,blocked:cellBlocked(B,k)};draw();side()}
+const ro=new ResizeObserver(()=>draw());ro.observe($('mapw'));
+
+/* ---------------- sky dome (right panel) ---------------- */
+function dome(canvas,mark,interactive){const r=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=w*r;canvas.height=h*r;const g=canvas.getContext('2d');g.setTransform(r,0,0,r,0,0);
+  const cx=w/2,cy=h/2,R=Math.min(w,h)/2-20,Pp=(el,az)=>{const rr=R*(90-el)/90,a=az*Math.PI/180;return [cx+rr*Math.sin(a),cy-rr*Math.cos(a)]};
+  g.strokeStyle='#dfe3ec';for(const e of [0,30,60]){g.beginPath();g.arc(cx,cy,R*(90-e)/90,0,7);g.stroke()}
+  g.setLineDash([3,3]);g.strokeStyle='#8a94ad';g.beginPath();g.arc(cx,cy,R*80/90,0,7);g.stroke();g.setLineDash([]);
+  g.font='700 12px Schibsted Grotesk,sans-serif';g.fillStyle='#0d1526';for(const [a,l] of [[0,'N'],[90,'E'],[180,'S'],[270,'W']]){const [x,y]=Pp(-11,a);g.fillText(l,x-4,y+4)}
+  const mx=Math.max(...S.sun.weight_wh_m2),pts=[];
+  S.sun.elevation.forEach((el,i)=>{const [x,y]=Pp(el,S.sun.azimuth[i]);pts.push([x,y]);const m=S.sun.month[i],rad=1.3+5*Math.sqrt(S.sun.weight_wh_m2[i]/mx);g.beginPath();g.arc(x,y,rad,0,7);
+    g.fillStyle=mark?(mark.has(i)?'#e8590c':'rgba(140,150,175,.45)'):(i===hoverSun?'#0d1526':m===6?'#ffc21a':m===12?'#1638a8':'rgba(110,123,160,.55)');g.fill()});
+  canvas._pts=pts}
+
+/* ---------------- stages ---------------- */
+const chk=rows=>`<table><thead><tr><th>Check</th><th class="r">Here</th><th class="r">Pipeline</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td>${r[3]===undefined?'':r[3]?'<span class="okc">✓</span>':'<span class="dif">changed</span>'}</td></tr>`).join('')}</tbody></table>`;
+const near=(a,b,t)=>Math.abs(a-b)<=t;
+const STAGES=[
+{grp:'1 · Data',name:'Building outlines',val:B=>`conf ${fmt(B.rec.confidence,2)} · ${result(B).dropped?'dropped':'kept'} · ${B.raw.filter(q=>q.c>=P.conf&&q.a>=20).length}/${B.raw.length} in view kept`,
+ html(B){const k=B.raw.filter(q=>q.c>=P.conf&&q.a>=20).length,lc=B.raw.filter(q=>q.c<P.conf).length,sm=B.raw.filter(q=>q.c>=P.conf&&q.a<20).length;
+  legend([['#cfe0ff','kept, lower confidence'],['#1638a8','kept, high confidence'],['transparent','dropped','border:2px dashed #c92a2a'],['#fff','building under study','border:3px solid #ffc21a']]);
+  return `<p><b>Where the buildings come from.</b> Google drew every building outline in India from satellite images with an AI model (<i>Open Buildings v3</i>). Each outline comes with a <b>confidence</b> score: how sure the AI is that it really is a building.</p>
+  <p>We keep outlines with confidence of at least <b>0.762</b> (Google's own limit for 80% precision in this region) and an area of at least <b>20 m²</b>, the smallest roof that can hold a 1 kW system. Hover any outline on the map to see its score.</p>
+  <div class="ctl"><label for="c-conf">Confidence limit <output>${P.conf.toFixed(3)}</output></label><input type="range" id="c-conf" min="0.65" max="0.9" step="0.001" value="${P.conf}">
+  <div class="seg"><button type="button" data-cf="0.7">0.70</button><button type="button" data-cf="0.762">0.762 (ours)</button><button type="button" data-cf="0.803">0.803</button></div>
+  <p class="note live">In this view: ${B.raw.length} outlines, <b>${k} kept</b>, ${lc} below the limit, ${sm} too small. Across the whole study area the limit moves the total energy by +14.7% (0.70) or −17.2% (0.803).</p></div>
+  <h3>Whole study area</h3><p class="note">69,327 raw outlines → 41,682 above the confidence limit → 40,247 of at least 20 m² → <b>33,927 analysed</b>, plus 6,320 just outside that only cast shade.</p>
+  ${chk([['This building\'s confidence',fmt(B.rec.confidence,2),'≥ 0.762',!result(B).dropped],['Footprint',fmt(B.rec.footprint_m2,1)+' m²','≥ 20 m²',true]])}<p class="src">Code: <a href="${GH}src/s01_buildings.py">src/s01_buildings.py</a></p>`},
+ bind(){$('c-conf').oninput=e=>{P.conf=+e.target.value;refresh(true)};document.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{P.conf=+b.dataset.cf;refresh()})}},
+{grp:'',name:'Heights',val:B=>`${fmt(B.tgt.h,1)} m · ${{raster:'from 2.5D layer',raster_low_conf:'2.5D, low confidence',single_storey:'assumed 3 m'}[B.rec.height_src]}`,
+ html(B){const tall=B.clean.reduce((a,c)=>c.h>a.h?c:a);legend([['#dfe5f5','low'],['#8fa0d0','mid'],['#2f4a9a','45 m'],['#fff','building under study','border:3px solid #ffc21a']]);
+  return `<p><b>Why heights matter.</b> A building can only cast a shadow if we know how tall it is. Heights come from Google's <i>Open Buildings 2.5D</i> layer for 2023, a 4 m grid of building heights estimated from satellite images.</p>
+  <p>For each outline we take the height under it. Where the layer is unsure we use its weaker reading; where it has nothing we assume one storey (3 m), so every building still casts some shadow.</p>
+  <span class="f">this roof: ${fmt(B.tgt.h,1)} m · tallest in view: ${fmt(tall.h,1)} m</span>
+  <p class="note">Study area: 79.2% of heights read from the layer, 12.5% from its weaker reading, 8.3% assumed one storey. Hover buildings on the map; buildings in the outer ring cast shade but get no results.</p>
+  ${chk([['Height of this building',fmt(B.tgt.h,1)+' m',fmt(B.rec.height_m,1)+' m',near(B.tgt.h,B.rec.height_m,.05)]])}<p class="src">Code: <a href="${GH}src/s02_heights.py">src/s02_heights.py</a></p>`}},
+{grp:'2 · Sunlight',name:'Sun positions',val:()=>`255 positions · ${fmt(S.sun.weight_wh_m2.reduce((a,c)=>a+c,0)/1000+S.diffuse_wh_m2/1000,0)} kWh/m² a year`,
+ html(){const tot=S.sun.weight_wh_m2.reduce((a,c)=>a+c,0)/1000;legend([['#ffc21a','21 June'],['#1638a8','21 December'],['#8a94ad','other months']]);
+  return `<p><b>Where the sun is.</b> Simulating every hour of the year is too slow for 40,000 buildings, so we sample the sun on the <b>21st of every month, every 30 minutes</b>, whenever it is more than 10° above the horizon: <b>255 positions</b>.</p>
+  <p>Each dot is one position seen from above (centre = straight overhead). Bigger dots carry more <b>direct sunlight</b>, from NASA POWER hourly data for 2015–2024: noon in March counts far more than 7 am during the monsoon. <b>Hover a dot</b> to cast its shadows on the map.</p>
+  <canvas class="dome" id="dome"></canvas>
+  <span class="f">direct sunlight in the 255 positions = ${fmt(tot,1)} kWh/m²</span><span class="f">+ diffuse sky light = ${fmt(S.diffuse_wh_m2/1000,1)} kWh/m² (never blocked)</span><span class="f">= ${fmt(tot+S.diffuse_wh_m2/1000,1)} kWh/m² a year on a flat roof</span>
+  ${chk([['Sun positions',S.sun.elevation.length,'255',S.sun.elevation.length===255],['Yearly sunlight',fmt(tot+S.diffuse_wh_m2/1000,1),'1,946.2',near(tot+S.diffuse_wh_m2/1000,1946.2,.2)]])}<p class="src">Code: <a href="${GH}src/s03_solar_resource.py">src/s03_solar_resource.py</a></p>`},
+ bind(){const c=$('dome');dome(c);c.onpointermove=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=100;c._pts.forEach(([px,py],i)=>{const d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;b=i}});if(b!==hoverSun){hoverSun=b;dome(c);draw()}};c.onpointerleave=()=>{}}},
+{grp:'',name:'Shadows now',val:B=>{const s=sunPos(sunT.month,21,sunT.hour);return `21 ${MON[sunT.month-1]} ${hh(sunT.hour)} · sun ${s.el.toFixed(0)}° up`},
+ html(){legend([['#f6f3ea','ground in sun'],['#969288','ground in shadow'],['#8fa0d0','roof in sun'],['#4f5872','roof in shadow'],['#fff','building under study','border:3px solid #ffc21a']]);
+  return `<p><b>How a shadow is cast.</b> All buildings, including a 300 m ring around the study area, become a <b>1 m height grid</b>. For one sun position we draw lines every 0.5 m running away from the sun.</p>
+  <p>Walking along each line we carry a <b>shadow ceiling</b>: it jumps to the top of every building we pass, then drops by <code>tan(sun elevation)</code> for every metre. A cell is in shade when the ceiling is more than 0.3 m above it.</p>
+  <span class="f">shadow length = height ÷ tan(sun elevation)</span>
+  <div class="ctl"><div class="rowl"><span>Month (the 21st)</span></div><div class="seg">${MON.map((m,i)=>`<button type="button" data-mo="${i+1}" class="${sunT.month===i+1?'on':''}">${m}</button>`).join('')}</div>
+  <label for="c-hr">Time of day <output id="o-hr">${hh(sunT.hour)}</output></label><input type="range" id="c-hr" min="6" max="18.5" step="0.0833" value="${sunT.hour}">
+  <button type="button" class="p" id="play">▶ Play the day</button> <span class="note" id="snow"></span></div>
+  <p class="note">Try December at 8:00 (low sun, long shadows) against June at noon (sun almost overhead, in the north).</p>
+  <p class="src">Code: <a href="${GH}src/s05_shadows.py">src/s05_shadows.py</a>, function <code>cast</code></p>`},
+ bind(){const upd=()=>{$('o-hr').textContent=hh(sunT.hour);draw();const s=shadowNow&&shadowNow.s;if(s)$('snow').textContent=s.el>0?`Sun ${s.el.toFixed(1)}° up: a 10 m wall casts ${(10/Math.tan(s.el*Math.PI/180)).toFixed(1)} m of shadow.`:'The sun is down.';pipe()};
+  $('c-hr').oninput=e=>{sunT.hour=+e.target.value;upd()};document.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{sunT.month=+b.dataset.mo;document.querySelectorAll('[data-mo]').forEach(o=>o.classList.toggle('on',o===b));upd()});
+  $('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Play the day';return}$('play').textContent='❚❚ Pause';timer=setInterval(()=>{sunT.hour+=1/6;if(sunT.hour>18.5)sunT.hour=6;$('c-hr').value=sunT.hour;upd()},120)};upd()}},
+{grp:'',name:'A year of shade',val:B=>{if(!B.yearly)return 'computing… '+fmt((B.progress||0)*100)+'%';const m=B.yearly.reduce((a,c)=>a+c,0)/B.yearly.length,o=B.yearly.filter(v=>v>P.lim).length/B.yearly.length;return `average loss ${(m*100).toFixed(1)}% · ${(o*100).toFixed(0)}% of roof over ${(P.lim*100).toFixed(0)}%`},
+ html(B){legend([['#fff7c2','no loss'],['#ffd43b','under the limit'],['#f08c00','over the limit'],['#7a1f00','loses half or more']]);
+  let y='';if(B.yearly){const a=B.yearly,s=B.stored,n=a.length,ma=a.reduce((p,c)=>p+c,0)/n,mb=s.reduce((p,c)=>p+c,0)/n,oa=a.filter(v=>v>0.1).length/n,ob=s.filter(v=>v>0.1).length/n;
+   y=`<p class="note">${n} roof squares × 255 sun positions, computed in your browser in ${B.ysecs} s.</p>`+chk([['Average yearly loss',(ma*100).toFixed(1)+'%',(mb*100).toFixed(1)+'%',near(ma,mb,.01)],['Squares losing over 10%',(oa*100).toFixed(1)+'%',(ob*100).toFixed(1)+'%',near(oa,ob,.03)]])+`<p class="note">Small gaps come from where the 0.5 m sweep lines fall on this neighbourhood grid compared with the whole-area grid.</p>`}
+  else y=`<p class="note">Running all 255 positions…</p><div class="prog"><i id="yprog" style="width:${(B.progress||0)*100}%"></i></div>`;
+  let pk='';if(pick){const bl=new Set(pick.blocked),ms={},hs={morning:0,midday:0,afternoon:0};for(const i of pick.blocked){ms[S.sun.month[i]]=(ms[S.sun.month[i]]||0)+1;const h=+S.sun.time[i].slice(11,13);hs[h<10?'morning':h<14?'midday':'afternoon']++}
+   const topM=Object.entries(ms).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([m])=>MON[m-1]).join(', '),when=Object.entries(hs).sort((a,b)=>b[1]-a[1])[0];
+   pk=`<h3>The square you clicked</h3><p>It is in shadow at <b>${pick.blocked.length} of 255</b> sun positions${pick.blocked.length?`, mostly in the <b>${when[0]}</b>, most often in ${topM}`:''}. Orange dots below are the blocked positions.</p><canvas class="dome" id="pdome"></canvas>
+   <span class="f">loses ${((B.yearly||B.stored)[pick.j]*100).toFixed(1)}% of its yearly sunlight · pipeline ${(B.stored[pick.j]*100).toFixed(1)}%</span>`;pick.set=bl}
+  return `<p><b>From one moment to a whole year.</b> We cast shadows for all 255 sun positions. Each time a roof square is in shadow, it loses that position's direct sunlight. Adding these up gives the share of the year's sunlight the square loses.</p>
+  <span class="f">yearly loss = blocked direct sunlight ÷ (direct + diffuse)</span>
+  <p>Squares losing <b>more than ${(P.lim*100).toFixed(0)}%</b> are too shaded for panels (next stage). <b>Click any square</b> on the roof to see exactly which sun positions shade it.</p>${y}${pk}
+  <p class="src">Code: <a href="${GH}src/s05_shadows.py">src/s05_shadows.py</a>, function <code>yearly_loss</code></p>`},
+ bind(B){if(!B.yearly)runYear(B,()=>{if(stage===4&&B.rec.bldg_id===bid){draw();side()}pipe()});if(pick&&$('pdome'))dome($('pdome'),pick.set)}},
+{grp:'3 · Roof',name:'Usable roof',val:B=>{const r=result(B);return `${fmt(r.use,1)} of ${fmt(B.rec.footprint_m2,0)} m² usable (${fmt(r.use/B.rec.footprint_m2*100)}%)`},
+ html(B){const r=result(B),R=B.rec,d=atDef();legend([['#b9c2d8','edge strip'],['#e8590c','too shaded'],['#0f7a43','too narrow'],['#1638a8','usable']]);
+  return `<p><b>Which part of the roof can hold panels.</b> The roof is cut into 0.5 m squares and three things are removed, in order. Hover the roof to see why each square is in or out.</p>
+  <p><b>1. Edge strip:</b> a strip along every edge, for safe access and wind. <b>2. Shade:</b> squares losing more than the shade limit. <b>3. Too narrow:</b> places where a 2 m × 1 m panel cannot fit, lying or standing.</p>
+  <div class="ctl"><div class="rowl"><span>Edge strip width</span></div><div class="seg">${['0.3','0.5','1.0'].map(s=>`<button type="button" data-sb="${s}" class="${P.setback===s?'on':''}">${s} m${s==='0.5'?' (ours)':''}</button>`).join('')}</div>
+  <label for="c-lim">Shade limit <output>${(P.lim*100).toFixed(0)}%</output></label><input type="range" id="c-lim" min="0.02" max="0.4" step="0.01" value="${P.lim}"></div>
+  <span class="f">usable = ${fmt(R.footprint_m2,1)} − ${fmt(r.edge,1)} − ${fmt(r.sh,1)} − ${fmt(r.na,1)} = ${fmt(r.use,1)} m²</span>
+  ${chk([['Edge strip',fmt(r.edge,2),fmt(R.setback_m2,2),near(r.edge,R.setback_m2,.02)],['Shade',fmt(r.sh,2),fmt(R.shade_m2,2),near(r.sh,R.shade_m2,.02)],['Too narrow',fmt(r.na,2),fmt(R.narrow_m2,2),near(r.na,R.narrow_m2,.02)],['<b>Usable</b>','<b>'+fmt(r.use,2)+'</b>',fmt(R.usable_m2,2),near(r.use,R.usable_m2,.02)]])}
+  <p class="hint" ${d?'hidden':''}>You changed a rule, so the numbers now differ from our pipeline. <button type="button" id="rs">Reset to our rules</button></p>
+  <p class="src">Code: <a href="${GH}src/s07_usable_area.py">src/s07_usable_area.py</a>, functions <code>measure</code> and <code>fits_panel</code></p>`},
+ bind(){document.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{P.setback=b.dataset.sb;refresh()});$('c-lim').oninput=e=>{P.lim=+e.target.value;refresh(true)};if($('rs'))$('rs').onclick=()=>{P={...DEF};refresh()}}},
+{grp:'4 · Results',name:'Energy & money',val:B=>{const r=result(B);return r.viable?`${fmt(r.kwp,1)} kWp · ${fmt(r.kwh)} kWh/yr · ${fmt(r.pb,1)} yr payback`:'not viable'},
+ html(B){const r=result(B),R=B.rec,d=atDef();legend([['#14306f','panels (illustration)'],['#c9d4f2','usable roof'],['#b9c2d8','edge strip'],['#e8590c','too shaded']]);
+  return `<p><b>From roof area to electricity and money.</b> India's MNRE rule of thumb is <b>10 m² of roof per kWp</b>, which includes the gaps between panel rows. Each kWp here makes about <b>1,602 kWh a year</b> (Global Solar Atlas, after all losses).</p>
+  <div class="ctl"><label for="c-m2">Roof area per kWp <output>${P.m2} m²</output></label><input type="range" id="c-m2" min="8" max="12" step="0.5" value="${P.m2}">
+  <label for="c-y">Yield per kWp <output>${fmt(P.yld)} kWh</output></label><input type="range" id="c-y" min="1450" max="1750" step="2" value="${P.yld}">
+  <label for="c-c">Installed cost per kWp <output>₹${fmt(P.cost)}</output></label><input type="range" id="c-c" min="40000" max="70000" step="1000" value="${P.cost}">
+  <label for="c-t">Electricity price <output>₹${P.tariff.toFixed(2)}/kWh</output></label><input type="range" id="c-t" min="4.75" max="7" step="0.05" value="${P.tariff}"></div>
+  <div>${r.viable?`<span class="f">kWp = ${fmt(r.use,2)} ÷ ${P.m2} = ${fmt(r.kwp,2)}</span><span class="f">panels = ⌊${fmt(r.kwp,2)} × 1000 ÷ 540⌋ = ${fmt(r.pan)}</span><span class="f">kWh = ${fmt(r.kwp,2)} × ${fmt(r.y0*P.yld/1602,1)} = ${fmt(r.kwh)} a year</span>
+  <span class="f">cost ₹${fmt(r.cost)} − subsidy ₹${fmt(r.sub)} = ₹${fmt(r.cost-r.sub)}</span><span class="f">payback = ₹${fmt(r.cost-r.sub)} ÷ (${fmt(r.kwh)} × ₹${P.tariff.toFixed(2)}) = ${fmt(r.pb,1)} years</span>`:(r.dropped?'<p class="hint">This outline is below the confidence limit set in stage 1, so it is not analysed.</p>':'<p class="hint">Under 10 m² usable (less than 1 kWp), so this roof is not counted.</p>')}</div>
+  <p class="note">PM Surya Ghar subsidy: ₹30,000 per kW for the first 2 kW, ₹18,000 for the third, at most ₹78,000, only for buildings under 500 m² (taken as homes). The dark rectangles on the map are an illustration of panel rows; the count comes from the formula.</p>
+  ${chk([['kWp',fmt(r.kwp,2),fmt(R.kwp,2),near(r.kwp,R.kwp,.006)],['Panels',fmt(r.pan),fmt(R.panels),r.pan===R.panels],['kWh a year',fmt(r.kwh),fmt(R.kwh_yr),near(r.kwh,R.kwh_yr,R.kwh_yr*.001+1)],['Payback (years)',fmt(r.pb,1),fmt(R.payback_yr,1),near(Math.round(r.pb*10)/10,R.payback_yr,.05)]])}
+  <p class="hint" ${d?'hidden':''}>You changed an assumption. <button type="button" id="rs">Reset to ours</button></p>
+  <p class="src">Code: <a href="${GH}src/s08_energy.py">src/s08_energy.py</a>, <a href="${GH}src/s14_economics.py">src/s14_economics.py</a></p>`},
+ bind(){for(const [id,k] of [['c-m2','m2'],['c-y','yld'],['c-c','cost'],['c-t','tariff']])$(id).oninput=e=>{P[k]=+e.target.value;refresh(true)};if($('rs'))$('rs').onclick=()=>{P={...DEF};refresh()}}},
+{grp:'5 · Area and checks',name:'Hot spots',val:()=>{const m=STAGES[7].m;return m?`Moran's I ${m.I.toFixed(3)} · p ${m.p.toFixed(3)}`:'Moran\'s I …'},
+ html(B){const h=HX.hexes.find(q=>q.cell===HX.home[bid]),hot=HX.hexes.filter(q=>q.gi==='hot spot'),cold=HX.hexes.filter(q=>q.gi==='cold spot'),E=HX.hexes.reduce((a,q)=>a+q.kwh,0),A=HX.hexes.reduce((a,q)=>a+q.km2,0),m=this.m;
+  return `<p><b>From buildings to areas.</b> Each building's yearly energy is added to the hexagon (about 0.1 km²) that holds its centre, then divided by the hexagon's land area. This building's hexagon: <b>${h.n} buildings, ${fmt(h.e,1)} GWh per km²</b> a year.</p>
+  <p><b>Moran's I</b> asks: are neighbouring hexagons alike? 0 means random; above 0 means high values sit next to high values. Neighbours are the six touching hexagons. To test it we shuffle the values randomly 999 times and count how often a shuffled map looks as clustered as the real one.</p>
+  <div class="ctl"><button type="button" class="p" id="mor">Shuffle 999 times again</button>${m?`<span class="f" style="margin-top:8px">Moran's I = ${m.I.toFixed(3)} · ${m.beat} of 999 shuffles as clustered · p = ${m.p.toFixed(3)}</span>`:''}</div>
+  <p><b>Getis-Ord Gi*</b> (computed in Python, 5% false discovery rate) shows where: <b>${hot.length} hot spots</b> giving ${(hot.reduce((a,q)=>a+q.kwh,0)/E*100).toFixed(1)}% of the energy from ${(hot.reduce((a,q)=>a+q.km2,0)/A*100).toFixed(1)}% of the land, and ${cold.length} cold spots, mostly open land.</p>
+  ${chk([["Moran's I",m?m.I.toFixed(3):'–','0.478',m?near(m.I,0.478,.0006):undefined],['Hot / cold spots',hot.length+' / '+cold.length,'11 / 26',hot.length===11&&cold.length===26]])}<p class="src">Code: <a href="${GH}src/s09_spatial_stats.py">src/s09_spatial_stats.py</a></p>`},
+ moran(){const y=HX.hexes.map(h=>h.e),n=y.length,mu=y.reduce((a,b)=>a+b,0)/n,z=y.map(v=>v-mu),den=z.reduce((a,b)=>a+b*b,0);
+  if(!this.nb){const Q=HX.hexes.map(h=>[h.lat*Math.PI/180,h.lon*Math.PI/180]);this.nb=Q.map((p,i)=>Q.map((q,j)=>j!==i&&6371000*Math.hypot((q[1]-p[1])*Math.cos((p[0]+q[0])/2),q[0]-p[0])<400?j:-1).filter(j=>j>=0))}
+  const I=zz=>{let s=0;for(let i=0;i<n;i++){let t=0;for(const j of this.nb[i])t+=zz[j];s+=zz[i]*t/this.nb[i].length}return s/den};
+  const o=I(z);let seed=Math.floor(Math.random()*1e9)+1,beat=0;const r=()=>(seed=seed*16807%2147483647)/2147483647,p=[...z];
+  for(let k=0;k<999;k++){for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}if(I(p)>=o)beat++}this.m={I:o,p:(beat+1)/1000,beat}},
+ bind(){$('mor').onclick=()=>{this.moran();side();pipe()}}},
+{grp:'',name:'Accuracy checks',val:()=>`Google usable area r = ${STAGES[8].r().toFixed(2)}`,
+ r(){const q=G.filter(p=>p.grp==='random'),n=q.length,mx=q.reduce((a,p)=>a+p.g,0)/n,my=q.reduce((a,p)=>a+p.o,0)/n;let sxy=0,sxx=0,syy=0;for(const p of q){sxy+=(p.g-mx)*(p.o-my);sxx+=(p.g-mx)**2;syy+=(p.o-my)**2}return sxy/Math.sqrt(sxx*syy)},
+ html(B){const me=G.find(p=>p.id===bid),geo=geometry();
+  return `<p><b>Is the model right?</b> Three checks.</p>
+  <h3>1. Shadow geometry</h3><p class="note">A 10 m block under a 45° sun must cast a 10 m shadow. Run just now with the same shadow code:</p>
+  <span class="f">sun in the south: ${geo.s} m · east: ${geo.e} m · on a 4 m roof next to it: ${geo.r} m (expected 10, 10, 6)</span>
+  <h3>2. Google's paid Solar API</h3><p>We asked Google about 128 buildings (120 random, 8 on campus); in <b>78</b> answers it was the same building as ours. Each dot is one building, and on the dashed line we agree. Hover dots on the map.</p>
+  <span class="f">usable area: r = ${this.r().toFixed(2)} over ${G.filter(p=>p.grp==='random').length} random matches</span>
+  <p class="note">${me?`This building was in the sample: Google ${fmt(me.g)} m², ours ${fmt(me.o)} m². Google avoids water tanks and other rooftop objects that we do not remove, so on big roofs we are often higher.`:'This building was not in Google\'s sample.'} Small houses scatter because Google joins rows of attached houses into one building.</p>
+  <h3>3. Yearly shade reproduced</h3><p class="note">${IDS.map(id=>{const b=D[id];if(!b.yearly)return NAME[id]+': open stage “A year of shade” to run it';const a=b.yearly.reduce((p,c)=>p+c,0)/b.yearly.length,s=b.stored.reduce((p,c)=>p+c,0)/b.stored.length;return `${NAME[id]}: ${(a*100).toFixed(1)}% here vs ${(s*100).toFixed(1)}% pipeline`}).join('<br>')}</p>
+  ${chk([['Google usable area r',this.r().toFixed(2),'0.81',near(this.r(),0.81,.005)],['Shadow of a 10 m block at 45°',geo.s+' m','10 m',near(geo.s,10,1.5)]])}<p class="src">Code: <a href="${GH}src/s10_google_solar.py">src/s10_google_solar.py</a>, <a href="${GH}tests/test_shadows.py">tests/test_shadows.py</a></p>`}}
+];
+function geometry(){const n=120,dsm=new Float32Array(n*n);for(let r=50;r<70;r++)for(let c=50;c<70;c++)dsm[r*n+c]=10;
+  const m1=new Uint8Array(n*n);cast(dsm,n,180,45,()=>true,m1,[0,n-1,0,n-1]);let s=0;for(let r=49;r>=0&&m1[r*n+60];r--)s++;
+  const m2=new Uint8Array(n*n);cast(dsm,n,90,45,()=>true,m2,[0,n-1,0,n-1]);let e=0;for(let c=49;c>=0&&m2[60*n+c];c--)e++;
+  const d2=dsm.slice();for(let r=50;r<70;r++)for(let c=20;c<50;c++)d2[r*n+c]=4;const m3=new Uint8Array(n*n);cast(d2,n,90,45,()=>true,m3,[0,n-1,0,n-1]);let rr=0;for(let c=49;c>=20&&m3[60*n+c];c--)rr++;
+  return {s,e,r:rr}}
+
+/* ---------------- render panels ---------------- */
+function pipe(){const B=D[bid];$('pipe').innerHTML=STAGES.map((s,i)=>`${s.grp?`<li class="grp">${s.grp}</li>`:''}<li><button type="button" data-st="${i}" aria-current="${i===stage}"><span class="n">${i+1}</span><b>${s.name}</b><small>${s.val(B)}</small></button></li>`).join('');
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>setStage(+b.dataset.st))}
+const head=()=>`<div class="kick">Stage ${stage+1} of ${STAGES.length} · ${NAME[bid]} · building ${bid}</div><h2>${STAGES[stage].name}</h2>`;
+function side(){const B=D[bid],s=STAGES[stage];$('side').innerHTML=head()+s.html.call(s,B);if(s.bind)s.bind.call(s,B)}
+function cmp(){const d=atDef();$('cmp').innerHTML=`<thead><tr><th>Building</th><th class="r">Footprint</th><th class="r">Usable roof</th><th class="r">Usable share</th><th class="r">kWp</th><th class="r">Panels</th><th class="r">kWh a year</th><th class="r">Payback</th><th>${d?'Against our pipeline':'Settings changed from ours'}</th></tr></thead><tbody>`+
+  IDS.map(id=>{const b=D[id];if(!b)return '';const r=result(b),R=b.rec,okk=d&&near(r.use,R.usable_m2,.02)&&near(r.kwh,R.kwh_yr,R.kwh_yr*.001+1);
+   return `<tr data-row="${id}" class="${id===bid?'sel':''}"><td class="t">${NAME[id]}<small>building ${id}, ${R.size_class}, ${fmt(R.height_m,1)} m tall</small></td><td class="r">${fmt(R.footprint_m2,1)} m²</td><td class="r">${fmt(r.use,2)} m²<small>ours ${fmt(R.usable_m2,2)}</small></td><td class="r">${fmt(r.use/R.footprint_m2*100)}%</td><td class="r">${fmt(r.kwp,2)}<small>ours ${fmt(R.kwp,2)}</small></td><td class="r">${fmt(r.pan)}</td><td class="r">${fmt(r.kwh)}<small>ours ${fmt(R.kwh_yr)}</small></td><td class="r">${r.viable?fmt(r.pb,1)+' yr':'–'}<small>ours ${fmt(R.payback_yr,1)}</small></td><td>${d?(okk?'<span class="okc">✓ same as pipeline</span>':''):'<span class="dif">what-if</span>'}${r.dropped?' <span class="dif">dropped by confidence</span>':''}</td></tr>`}).join('')+'</tbody>';
+  document.querySelectorAll('[data-row]').forEach(t=>t.onclick=()=>setBuilding(+t.dataset.row))}
+function softSide(){const B=D[bid],s=STAGES[stage],cur=$('side'),a=document.activeElement,keep=a&&a.closest&&a.closest('.ctl');
+  const tmp=document.createElement('div');tmp.innerHTML=head()+s.html.call(s,B);const oc=[...cur.children],nc=[...tmp.children];
+  if(!keep||!cur.contains(keep)||oc.length!==nc.length)return side();
+  oc.forEach((o,i)=>{const n=nc[i];if(o===keep){const no=n.querySelectorAll('output');o.querySelectorAll('output').forEach((x,j)=>{if(no[j])x.textContent=no[j].textContent});const nl=n.querySelectorAll('.live');o.querySelectorAll('.live').forEach((x,j)=>{if(nl[j])x.innerHTML=nl[j].innerHTML})}else if(o.outerHTML!==n.outerHTML)o.replaceWith(n)});
+  if(s.bind)s.bind.call(s,B)}
+function refresh(keepSide){draw();pipe();cmp();keepSide?softSide():side()}
+function setStage(i){if(timer){clearInterval(timer);timer=null}stage=i;hoverSun=null;pick=null;fit();legend([]);side();draw();pipe()}
+function setBuilding(id){if(id===bid)return;bid=id;pick=null;document.querySelectorAll('[data-b]').forEach(o=>o.setAttribute('aria-pressed',String(+o.dataset.b===id)));fit();refresh()}
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>setBuilding(+b.dataset.b));
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();setStage(Math.min(STAGES.length-1,stage+1))}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();setStage(Math.max(0,stage-1))}const n=+e.key;if(n>=1&&n<=9)setStage(n-1)});
+
+/* ---------------- load ---------------- */
+function parseCSV(t){const L=t.trim().split(/\r?\n/),h=L.shift().split(',');return L.map(l=>{const o=[];let f='',q=false;for(const ch of l){if(q){if(ch==='"')q=false;else f+=ch}else if(ch==='"')q=true;else if(ch===','){o.push(f);f=''}else f+=ch}o.push(f);return Object.fromEntries(h.map((k,i)=>[k,o[i]]))})}
+(async()=>{try{
+  const [s,hx,gc]=await Promise.all([getJSON('data/sun.json'),getJSON('data/hex.json'),fetch('data/google.csv').then(r=>r.text())]);S=s;HX=hx;
+  G=parseCSV(gc).filter(r=>r.status==='matched').map(r=>({id:+r.bldg_id,grp:r.group,sc:r.size_class,g:+r.g_array_m2,o:+r.usable_m2}));
+  for(const id of IDS){D[id]=prepare(await getJSON('data/b_'+id+'.json','Loading building '+id+':'))}
+  STAGES[7].moran();setStage(0);cmp();
+  let q=[...IDS];const next=()=>{const id=q.shift();if(id)runYear(D[id],()=>{pipe();if(stage===4||stage===8)side();next()})};next();
+}catch(e){$('side').textContent='Could not load the data: '+e.message}})();
+}
+</script>
+</body>
+</html>
