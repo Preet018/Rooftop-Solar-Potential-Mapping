@@ -1,0 +1,10 @@
+modules = ["web", "python-3.11"]
+run = "python3 -m http.server 8000 --bind 0.0.0.0"
+
+[[ports]]
+localPort = 8000
+externalPort = 80
+
+[deployments]
+deploymentTarget = "static"
+publicDir = "/"
