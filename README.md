@@ -22,6 +22,8 @@ python run_pipeline.py --steps s14                       # cost, subsidy and pay
 python -m pytest -q tests                  # geometry and rule checks
 ```
 
+To check the results live without rerunning the pipeline, run `python demo.py`. It recomputes the slide numbers from `outputs/rooftop_solar_buildings.gpkg`; the steps are in `docs/DEMO.md`.
+
 `--tier tierA` is the 3 km × 3 km test area around IIIT-B; `--tier full` is the whole 6 km × 6 km study area.
 
 ## Study area
