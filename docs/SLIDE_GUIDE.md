@@ -2,7 +2,7 @@
 
 Group 28: Chahak Agarwal (MT2025031), Piyush Singh (MT2025088), Poojan Pandya (MT2025089), Preet Chandrakar (MT2025094).
 
-The deck has 15 slides for a 20-minute talk with a hard stop, followed by 5–10 minutes of questions. The target times below add up to about 17.5 minutes, which leaves room for the live demo on slide 12. Every slide has its script and target time in the speaker notes. Any member may be asked to present any slide, so everyone should read the whole guide and the questions at the end. Numbers come from `outputs/tables/`; details are in `docs/METHODS.md`. The slide images are in `outputs/slides/`.
+The deck has 15 slides for a 20-minute talk with a hard stop, followed by 5–10 minutes of questions. The target times below add up to about 17 minutes, which leaves a buffer before the hard stop. Every slide has its script and target time in the speaker notes. Any member may be asked to present any slide, so everyone should read the whole guide and the questions at the end. Numbers come from `outputs/tables/`; details are in `docs/METHODS.md`. The slide images are in `outputs/slides/`.
 
 | # | Time (ends at) | Slide | Figure | Points to say |
 | --- | --- | --- | --- | --- |
@@ -17,22 +17,12 @@ The deck has 15 slides for a 20-minute talk with a hard stop, followed by 5–10
 | 9 | 1:10 (9:05) | Energy per building | `M2_building_energy.png` | 480 MWp, 871,369 panels, 768 GWh a year. 33,602 of 33,927 roofs are viable; median system 7.8 kWp. Technical potential before rooftop objects and trees. |
 | 10 | 1:10 (10:15) | Roof area lost (RQ2) | `F7_area_losses.png` | 84% of roof area is usable. The edge strip is the biggest loss, 29% on small houses. Shade costs 2.3%. Roofs over 500 m² are 5% of buildings but give 37% of the electricity. |
 | 11 | 1:20 (11:35) | Hotspots (RQ3) | `M4_hotspots.png` | Moran's I = 0.48 (p = 0.001), robust to other neighbours, hexagon sizes and 250 m squares. Gi* at FDR 5%: 11 hot spots (5.2% of energy on 3.4% of land) and 26 cold spots (mostly open land). |
-| 12 | 2:00 (13:35) | The whole city, with live demo | `M5_city_potential.png` and `webmap_city_crop.png` | 922,268 buildings in 243 wards: 11.0 GWp, 17,454 GWh a year. Shade applied as shares measured in the study area. 20 hot-spot wards in the west-centre. Demo steps below. |
-| 13 | 1:15 (14:50) | Cost and payback | `F12_payback.png` | 3 kWp home: ₹1.5 lakh, ₹72,000 after the subsidy, saves about ₹28,000 a year, pays back in 2.5 years (5.3 without the subsidy). ₹50,000 per kWp, ₹5.90 per unit (BESCOM 2024). Subsidy only for buildings under 500 m². |
-| 14 | 1:30 (16:20) | Accuracy and sensitivity (RQ1) | `F10_google_comparison.png` and `F11_sensitivity.png` | 128 buildings requested from Google, 78 matched; on the 73 random ones footprint r = 0.83, usable area r = 0.81, bias +14%. Small houses agree poorly because Google joins attached houses. Yield per kWp: 1,664 (Google, DC) against our 1,602 (AC). Panel spacing (+25% / −17%) and the confidence limit matter most; assumed rooftop objects could cut the total by 16–42%. |
-| 15 | 1:15 (17:35) | Discussion and future work | none | Limitations: no rooftop objects or trees, flat roofs, city shade as shares; 11 GWp is a maximum, against 3.2 GW from a 2018 aerial survey [16]. Tried and dropped: hand-marking 90 roofs (imagery too blurry) and Google Solar data layers (only satellite-based quality here, too smooth for tanks). Future work: U-Net on sharper imagery [2, 3], tree heights, city-wide shadow model, export tariffs and household demand. |
+| 12 | 1:15 (12:50) | The whole city | `M5_city_potential.png` | 922,268 buildings in 243 wards: 11.0 GWp, 17,454 GWh a year. Shade applied as shares measured in the study area (r = 0.998 per building against the detailed model). 20 hot-spot wards in the dense west-centre give 4.8% of the electricity from 2.7% of the land. |
+| 13 | 1:15 (14:05) | Cost and payback | `F12_payback.png` | 3 kWp home: ₹1.5 lakh, ₹72,000 after the subsidy, saves about ₹28,000 a year, pays back in 2.5 years (5.3 without the subsidy). ₹50,000 per kWp, ₹5.90 per unit (BESCOM 2024). Subsidy only for buildings under 500 m². |
+| 14 | 1:30 (15:35) | Accuracy and sensitivity (RQ1) | `F10_google_comparison.png` and `F11_sensitivity.png` | 128 buildings requested from Google, 78 matched; on the 73 random ones footprint r = 0.83, usable area r = 0.81, bias +14%. Small houses agree poorly because Google joins attached houses. Yield per kWp: 1,664 (Google, DC) against our 1,602 (AC). Panel spacing (+25% / −17%) and the confidence limit matter most; assumed rooftop objects could cut the total by 16–42%. |
+| 15 | 1:15 (16:50) | Discussion and future work | none | Limitations: no rooftop objects or trees, flat roofs, city shade as shares; 11 GWp is a maximum, against 3.2 GW from a 2018 aerial survey [16]. Tried and dropped: hand-marking 90 roofs (imagery too blurry) and Google Solar data layers (only satellite-based quality here, too smooth for tanks). Future work: U-Net on sharper imagery [2, 3], tree heights, city-wide shadow model, export tariffs and household demand. |
 
 References are numbered as in `docs/METHODS.md`, section 16.
-
-## Live demo (slide 12, about 45 seconds)
-
-1. Before the talk, open `outputs/web/index.html` in a browser and leave it in the background. The buildings and wards load from the file and work offline; the basemap needs Wi-Fi or a phone hotspot.
-2. On slide 12, switch to the browser (Alt+Tab).
-3. Click one building and read out its kWh per year, kWp and payback.
-4. Click "Show the whole city", then click one ward and read out its potential and Gi* class.
-5. Switch back to the slides.
-
-If anything fails, carry on with the screenshot on the slide.
 
 ## Likely questions
 
